@@ -19,13 +19,14 @@ export function Hero({ section, lang, content, children }) {
       </Band>
     )
   }
-  // A short title with someone pointing at it, standing on the block below.
+  // A short title with someone pointing at it, cut by the block below and by the right edge of the phone.
+  // All in %, so the finger stays level with the title at every width.
   if (art?.src) {
     return (
       <Band as="header" bg={bg} pad="pt-[calc(theme(spacing.bar)+theme(spacing.md))]">
         <div className="-mr-md flex justify-between">
-          <h1 className="pt-xl text-giant font-extrabold">{section.title[lang]}</h1>
-          <img src={art.src} alt="" className="w-[62%] self-end" />
+          <h1 className="pt-[21%] text-giant font-extrabold">{section.title[lang]}</h1>
+          <div className="w-[62%] self-end"><img src={art.src} alt="" className="w-[121%] max-w-none" /></div>
         </div>
       </Band>
     )

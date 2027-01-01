@@ -54,7 +54,7 @@ export default function App() {
   return (
     <div className="relative flex min-h-dvh flex-col">
       <Nav sections={content.sections} section={section} step={step} ui={ui} lang={lang} setLang={setLang} />
-      <main key={step} tabIndex={-1} className="flex flex-1 flex-col outline-none">
+      <main key={step} tabIndex={-1} className="flex flex-1 flex-col overflow-x-clip outline-none">
         {section.form ? (
           <ReplyForm section={section} step={step} ui={ui} lang={lang} content={content} />
         ) : (
