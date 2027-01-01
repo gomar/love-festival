@@ -1,5 +1,5 @@
 // Label, optional help, the control, and the error right below it. `id` ties them together.
-export function Field({ id, label, help, error, errorClassName = '', children }) {
+export function Field({ id, label, help, error, errorClassName = 'text-corail', children }) {
   return (
     <div className="flex flex-col gap-md">
       <div>

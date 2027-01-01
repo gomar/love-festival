@@ -26,9 +26,10 @@ export function Block({ block, joined, page, hash, lang, content }) {
     )
   }
 
+  // A faq starts right at the edge: its first line is the separation.
   const hasEntry = block.title || block.text
   return (
-    <Band bg={block.bg} pad={joined ? 'pb-xl' : undefined} gap={block.ruled || block.letters ? 'gap-lg' : block.items ? 'gap-xl' : 'gap-md'}>
+    <Band bg={block.bg} pad={joined || block.faq ? 'pb-xl' : undefined} gap={block.ruled || block.letters ? 'gap-lg' : block.items ? 'gap-xl' : 'gap-md'}>
       {block.letters && (
         <Lettering
           label={`${block.letters.tape[lang]} ${block.letters.top[lang]}${block.letters.bottom[lang]}`}

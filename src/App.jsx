@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { hasCachedKey, unlockFromCache } from '@/lib/crypto'
 import { initialLang, saveLang, UI } from '@/i18n'
 import { useRoute } from '@/lib/useRoute'
-import { COLORS, surface } from '@/theme'
+import { COLORS } from '@/theme'
 import { Gate, GATE_BG } from '@/components/Gate'
 import { Nav } from '@/components/Nav'
 import { Heart } from '@/components/icons'
@@ -46,7 +46,6 @@ export default function App() {
     saveLang(l)
   }
 
-  const endsOnDrawing = !!section?.blocks.at(-1)?.art
   const ui = UI[lang]
   if (checking) return null
   if (!content) return <Gate ui={ui} lang={lang} setLang={setLang} onUnlock={setContent} />
@@ -66,9 +65,8 @@ export default function App() {
           </>
         )}
       </main>
-      {/* No color of its own: it sits on the last block, which leaves room for it (see Band).
-          Under a drawing it gets its own color, which the black ink runs into. */}
-      <footer style={endsOnDrawing ? surface('nuit') : undefined} className={endsOnDrawing ? '' : 'absolute inset-x-0 bottom-0'}>
+      {/* No color of its own: it sits on the last block, which leaves room for it (see Band and Drawing). */}
+      <footer className="absolute inset-x-0 bottom-0">
         <div className="mx-auto flex h-bar max-w-2xl items-center justify-between px-md">
           <p className="flex items-center gap-xs font-bold">
             {ui.footer} <span className="sr-only">love</span><Heart />
