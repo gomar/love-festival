@@ -1,4 +1,4 @@
-import { Art } from '@/components/Art'
+import { Drawing } from '@/components/Art'
 import { Band } from '@/components/Band'
 import { Entry } from '@/components/Entry'
 import { Faq } from '@/components/Faq'
@@ -12,7 +12,7 @@ import { surface } from '@/theme'
 export function Block({ block, joined, page, hash, lang, content }) {
   const act = { lang, content }
   if (block.map) return <section style={surface(block.bg)}><FranceMap map={block.map} lang={lang} /></section>
-  if (block.art) return <Band bg={block.bg} pad="pt-md"><Art art={block.art} /></Band>
+  if (block.art) return <Drawing art={block.art} bg={block.bg} />
 
   // The whole numbered block is clickable, not only its link.
   if (block.step) {

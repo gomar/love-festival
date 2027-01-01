@@ -1,13 +1,21 @@
 import { surface } from '@/theme'
 
-// Illustration slot. `art` is a working title ("2. Voiture") until the drawing lands:
-// put the file in public/art/ and write its name ("voiture.png") in the content instead.
+// Illustration slot, until the drawing lands. `art` is then a working title ("2. Voiture").
 export function Art({ art, dark, height = '18rem' }) {
-  if (/\.(png|jpe?g|webp|avif|svg)$/i.test(art))
-    return <img src={`${import.meta.env.BASE_URL}art/${art}`} alt="" style={{ height }} className="w-full object-cover" />
   return (
     <div aria-hidden="true" style={{ height }} className={`grid place-items-center ${dark ? 'bg-creme/20' : 'bg-black/[0.14]'}`}>
       <span style={surface(dark ? 'nuit' : 'creme')} className="px-sm py-xs font-bold">{art}</span>
     </div>
+  )
+}
+
+// A drawing cut by its frame (shoulders, legs): it always rests on the edge of the next color, never in mid-air.
+// Full width, and on wide screens it keeps the top and loses the bottom.
+// `whole` is for a drawing that only touches the right edge: on wide screens it stays entire, on the right.
+export function Drawing({ art, bg }) {
+  return (
+    <section style={surface(bg)} className="flex flex-1 items-end pt-lg">
+      <img src={art.src} alt="" className={`max-h-[85dvh] w-full ${art.whole ? 'object-contain object-right-bottom' : 'object-cover object-top'}`} />
+    </section>
   )
 }

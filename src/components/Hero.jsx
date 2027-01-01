@@ -19,6 +19,17 @@ export function Hero({ section, lang, content, children }) {
       </Band>
     )
   }
+  // A short title with someone pointing at it, standing on the block below.
+  if (art?.src) {
+    return (
+      <Band as="header" bg={bg} pad="pt-[calc(theme(spacing.bar)+theme(spacing.md))]">
+        <div className="-mr-md flex justify-between">
+          <h1 className="pt-lg text-giant font-extrabold">{section.title[lang]}</h1>
+          <img src={art.src} alt="" className="w-[62%] self-end" />
+        </div>
+      </Band>
+    )
+  }
   return (
     <Band as="header" bg={bg} pad={`pt-[calc(theme(spacing.bar)+theme(spacing.md))] ${blocks[0]?.bg === bg ? 'pb-0' : 'pb-xl'}`} gap="gap-lg">
       {art && <Art art={art} dark={bg === 'nuit'} height={section.artTall ? '28rem' : undefined} />}

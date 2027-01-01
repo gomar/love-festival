@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { unlock } from '@/lib/crypto'
 import { surface } from '@/theme'
-import { Art } from '@/components/Art'
+import drawing from '@/assets/gate.webp'
 import { Field } from '@/components/Field'
 import { Enter } from '@/components/icons'
 import { Pill } from '@/components/Pill'
@@ -31,7 +31,7 @@ export function Gate({ ui, lang, setLang, onUnlock }) {
   return (
     <main style={surface(GATE_BG)}>
       <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-md p-md">
-        <Art art="0. Porte entrouverte" height={error ? 'min(260px, 31dvh)' : 'min(300px, 36dvh)'} />
+        <img src={drawing} alt="" width="577" height="1000" style={{ height: error ? '34dvh' : '40dvh' }} className="w-full object-contain" />
         <h1 className="text-giant font-extrabold">{ui.hello}</h1>
         <p id="help">{ui.help}</p>
         <form onSubmit={submit} className="flex flex-col gap-md">
