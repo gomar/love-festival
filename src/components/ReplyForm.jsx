@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { memory } from '@/lib/memory'
 import { sendReply } from '@/lib/reply'
 import { Band } from '@/components/Band'
@@ -56,6 +57,16 @@ export function ReplyForm({ section, step, ui, lang, content }) {
   const [missing, setMissing] = useState(false)
   const [state, setState] = useState('idle') // idle | busy | failed
 
+  // A tap on "yes" leads straight to the next question. Not with a keyboard: arrows only browse the answers.
+  const tapped = useRef(false)
+  function choose(e) {
+    flushSync(() => setComing(e.target.value))
+    if (e.target.value !== 'yes' || !tapped.current) return
+    const { names } = e.target.form // focus right away: phones only open the keyboard during the tap
+    names.focus({ preventScroll: true })
+    names.parentElement.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  }
+
   async function submit(e) {
     e.preventDefault()
     const form = e.target
@@ -78,9 +89,9 @@ export function ReplyForm({ section, step, ui, lang, content }) {
   const remember = (e) => Object.assign(saved, Object.fromEntries(new FormData(e.currentTarget)))
 
   return (
-    <form onSubmit={submit} onInput={remember} className="flex flex-1 flex-col">
+    <form onSubmit={submit} onInput={remember} onPointerDown={() => { tapped.current = true }} onKeyDown={() => { tapped.current = false }} className="flex flex-1 flex-col">
       <Hero section={section} lang={lang} content={content}>
-        <Choices saved={saved} name="coming" label={section.title[lang]} hideLabel options={f.coming} lang={lang} filled required onChange={(e) => setComing(e.target.value)} />
+        <Choices saved={saved} name="coming" label={section.title[lang]} hideLabel options={f.coming} lang={lang} filled required onChange={choose} />
       </Hero>
 
       {coming && (
