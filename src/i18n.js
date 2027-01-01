@@ -1,7 +1,7 @@
 // GitHub Pages is static — no server/edge, so no geo detection.
 // navigator.language is the native client-side equivalent; footer toggle overrides; localStorage persists.
 const KEY = 'lf-lang'
-export const LANGS = ['en', 'fr']
+export const LANGS = ['fr', 'en']
 
 export function initialLang() {
   const saved = localStorage.getItem(KEY)
@@ -18,24 +18,26 @@ export function saveLang(lang) {
 export const UI = {
   en: {
     hello: 'Hey there!',
-    help: 'The password is in our message.',
+    help: 'The password is in our message. Lost it? Just ask us.',
     passphrase: 'Password',
-    enter: "Let's go",
-    wrong: "That's not the one. Maybe copy and paste it from our message?",
-    lost: "Lost it? Reply to our message, we'll send it again.",
+    enter: 'Enter',
+    wrong: 'That’s not the one. Maybe copy and paste it from our message?',
     menu: 'Menu',
     close: 'Close',
+    less: 'One less',
+    more: 'One more',
     footer: 'Made with love',
   },
   fr: {
     hello: 'Coucou !',
-    help: 'Le mot de passe est dans notre message.',
+    help: 'Le mot de passe est dans notre message. Perdu ? Demandez-le-nous.',
     passphrase: 'Mot de passe',
-    enter: "Let's go",
-    wrong: "Ce n'est pas le bon. Un petit copier-coller depuis notre message ?",
-    lost: 'Perdu ? Répondez à notre message, on vous le renvoie.',
+    enter: 'Entrer',
+    wrong: 'Ce n’est pas le bon. Un petit copier-coller depuis notre message ?',
     menu: 'Menu',
     close: 'Fermer',
+    less: 'Un de moins',
+    more: 'Un de plus',
     footer: 'Fait avec love',
   },
 }

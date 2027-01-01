@@ -1,20 +1,31 @@
-// A link from the content: "#page", "#page/question", "https://…" or "contact".
+import { Pill } from '@/components/Pill'
+
+const icsText = (s) => s.replace(/[\\;,]/g, '\\$&')
+
+// The event as a calendar file, built on the fly from the (private) content.
+export function calendarHref({ title, location, start, end }, lang) {
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Love Festival//FR', 'BEGIN:VEVENT',
+    `UID:${start}@love-festival`, `DTSTAMP:${start}`, `DTSTART:${start}`, `DTEND:${end}`,
+    `SUMMARY:${icsText(title[lang])}`, `LOCATION:${icsText(location[lang])}`,
+    'END:VEVENT', 'END:VCALENDAR', '',
+  ]
+  return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join('\r\n'))}`
+}
+
+// A link from the content: "#page", "#page/question", "https://…", "contact" or "calendar".
 // An empty destination is a placeholder: shown, but not clickable.
-export function Action({ action, lang, contact, plain }) {
-  const href = action.to === 'contact' ? contact : action.to
-  const external = href?.startsWith('http')
-  const className = plain
-    ? 'inline-block py-2 font-bold underline underline-offset-4'
-    : 'flex min-h-16 items-center justify-between gap-4 bg-nuit px-5 py-3 font-bold text-creme'
+export function Action({ action, lang, content }) {
+  const calendar = action.to === 'calendar'
+  const href = calendar ? calendarHref(content.event, lang) : action.to === 'contact' ? content.contact : action.to
   return (
-    <a
+    <Pill
       href={href || undefined}
       aria-disabled={href ? undefined : true}
-      className={`${className} ${href ? '' : 'opacity-60'}`}
-      {...(external && { target: '_blank', rel: 'noreferrer' })}
+      {...(calendar && { download: 'love-festival.ics' })}
+      {...(href?.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}
     >
       {action.label[lang]}
-      {!plain && <span aria-hidden="true">→</span>}
-    </a>
+    </Pill>
   )
 }

@@ -2,7 +2,7 @@
 // Values come from the Figma variables.
 export const COLORS = {
   aqua: '#12c6d3',
-  orange: '#ff6a00',
+  orange: '#ff9d1e',
   corail: '#ff3b47',
   creme: '#fff3dd',
   nuit: '#050b1f',

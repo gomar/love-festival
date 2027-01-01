@@ -3,13 +3,14 @@ import { hasCachedKey, unlockFromCache } from '@/lib/crypto'
 import { initialLang, saveLang, UI } from '@/i18n'
 import { COLORS, surface } from '@/theme'
 import { Gate, GATE_BG } from '@/components/Gate'
-import { Menu } from '@/components/Menu'
+import { HomeLink, Nav } from '@/components/Nav'
 import { Hero } from '@/components/Hero'
 import { Block } from '@/components/Block'
+import { ReplyForm } from '@/components/ReplyForm'
 import { LanguageToggle } from '@/components/LanguageToggle'
 
 export default function App() {
-  const [content, setContent] = useState(null) // decrypted { contact, sections: [...] }
+  const [content, setContent] = useState(null) // decrypted { contact, event, sections: [...] }
   const [checking, setChecking] = useState(hasCachedKey) // return visit: don't flash the gate
   const [lang, setLangState] = useState(initialLang)
   const [hash, setHash] = useState(location.hash.slice(1)) // "page" or "page/question"
@@ -57,22 +58,30 @@ export default function App() {
   }
 
   const ui = UI[lang]
+  const isHome = section === content?.sections[0]
   if (checking) return null
   if (!content) return <Gate ui={ui} lang={lang} setLang={setLang} onUnlock={setContent} />
 
   return (
     <div className="relative flex min-h-dvh flex-col">
-      <Menu sections={content.sections} section={section} ui={ui} lang={lang} setLang={setLang} />
-      <main key={section.id} className="flex-1">
-        <Hero section={section} lang={lang} />
-        {section.blocks.map((block, i) => (
-          <Block key={i} block={block} page={section.id} sections={content.sections} lang={lang} contact={content.contact} />
-        ))}
+      <Nav sections={content.sections} section={section} ui={ui} lang={lang} setLang={setLang} />
+      <main key={section.id} className="flex flex-1 flex-col">
+        {section.form ? (
+          <ReplyForm section={section} ui={ui} lang={lang} content={content} />
+        ) : (
+          <>
+            <Hero section={section} lang={lang} content={content} />
+            {section.blocks.map((block, i) => (
+              <Block key={i} block={block} joined={section.blocks[i - 1]?.bg === block.bg} page={section.id} lang={lang} content={content} />
+            ))}
+          </>
+        )}
       </main>
-      <footer style={surface('nuit')}>
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-[18px] py-6">
-          <LanguageToggle lang={lang} setLang={setLang} />
+      <footer style={surface(section.bg === 'corail' && !isHome ? 'creme' : 'corail')}>
+        <div className="mx-auto flex h-[72px] max-w-2xl items-center justify-between px-[18px]">
+          {!isHome && <HomeLink home={content.sections[0]} lang={lang} />}
           <p className="font-bold">{ui.footer}</p>
+          <LanguageToggle lang={lang} setLang={setLang} className="-mr-[9px]" pad="px-[9px]" />
         </div>
       </footer>
     </div>

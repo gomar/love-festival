@@ -6,16 +6,12 @@
 /* No color-scheme:dark — it makes iOS force dark chrome and ignore theme-color on the top bar. */
 body { @apply font-sans text-body text-nuit antialiased; }
 
-/* Painter's tape: highlights words only, never buttons or icons. */
-.tape { clip-path: polygon(1% 8%, 100% 0, 97% 96%, 0 100%); }
-
-/* Wireframe slot, until the real illustrations land. */
-.art {
-  border: 2px solid currentColor;
-  background:
-    linear-gradient(to top right, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
-    linear-gradient(to bottom right, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
-}
+/* Form controls, native inputs underneath. */
+.field { @apply block w-full rounded-none border-2 border-nuit bg-transparent px-4 text-body; }
+.radio { @apply h-6 w-6 shrink-0 appearance-none rounded-full border-[2.5px] border-nuit; }
+.radio:checked { background: radial-gradient(circle, currentColor 6px, transparent 6.5px); }
+input[type=number] { appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button { display: none; }
 
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
