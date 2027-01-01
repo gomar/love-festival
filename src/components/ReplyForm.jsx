@@ -67,7 +67,7 @@ export function ReplyForm({ section, step, ui, lang, content }) {
     }
     setState('busy')
     try {
-      await sendReply({ ...reply, lang })
+      await sendReply(f.to, { ...reply, lang })
       location.hash = coming // the thank-you pages are called "yes", "maybe" and "no"
     } catch {
       setState('failed')
