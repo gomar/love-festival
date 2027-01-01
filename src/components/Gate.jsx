@@ -1,45 +1,60 @@
 import { useState } from 'react'
 import { unlock } from '@/lib/crypto'
-import { Button } from '@/components/ui/button'
+import { surface } from '@/theme'
+import { Art } from '@/components/Art'
+import { LanguageToggle } from '@/components/LanguageToggle'
 
-export function Gate({ ui, onUnlock }) {
+// Public page: every word here ships in the open bundle. Keep it free of private details.
+export const GATE_BG = 'aqua'
+
+export function Gate({ ui, lang, setLang, onUnlock }) {
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
+    const input = e.target.passphrase
     setError(false)
     setBusy(true)
     try {
-      onUnlock(await unlock(e.target.passphrase.value.trim()))
+      onUnlock(await unlock(input.value.trim()))
     } catch {
       setError(true)
-      e.target.passphrase.value = ''
+      input.select()
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <main className="min-h-dvh grid place-items-center bg-neutral-900 text-neutral-100 px-6">
-      <section className="w-full max-w-sm text-center">
-        <h1 className="text-fluid-xl font-light tracking-[0.2em] mb-10">A &amp; G</h1>
+    <main className="min-h-dvh" style={surface(GATE_BG)}>
+      <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-5 px-[18px] pb-4 pt-8">
+        <Art className="min-h-40 flex-1" />
+        <h1 className="text-giant font-extrabold">{ui.hello}</h1>
+        <p id="help">{ui.help}</p>
         <form onSubmit={submit} className="flex flex-col gap-3">
+          <label htmlFor="passphrase" className="font-bold">{ui.passphrase}</label>
           <input
+            id="passphrase"
             name="passphrase"
             type="password"
-            placeholder={ui.passphrase}
-            autoComplete="off"
+            autoComplete="current-password"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
             required
-            className="h-12 rounded-lg bg-neutral-800 border border-neutral-700 px-4 text-center text-fluid-base text-neutral-100 focus:outline-none focus:border-rose-300"
+            aria-invalid={error}
+            aria-describedby="help error"
+            className="h-16 w-full rounded-none bg-creme px-5 text-body"
           />
-          <Button type="submit" disabled={busy}>{ui.enter}</Button>
-          {error && <p className="text-rose-300 text-fluid-sm min-h-5">{ui.wrong}</p>}
+          <p id="error" role="alert" className="font-bold empty:hidden">{error && ui.wrong}</p>
+          <button disabled={busy} className="flex h-16 items-center justify-between bg-nuit px-5 font-bold text-creme disabled:opacity-60">
+            {ui.enter} <span aria-hidden="true">→</span>
+          </button>
         </form>
-      </section>
+        <p>{ui.lost}</p>
+        <LanguageToggle lang={lang} setLang={setLang} />
+      </div>
     </main>
   )
 }

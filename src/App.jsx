@@ -1,52 +1,33 @@
-import { useEffect, useRef, useState } from 'react'
-import { unlockFromCache } from '@/lib/crypto'
+import { useEffect, useState } from 'react'
+import { hasCachedKey, unlockFromCache } from '@/lib/crypto'
 import { initialLang, saveLang, UI } from '@/i18n'
-import { Gate } from '@/components/Gate'
-import { MenuBar } from '@/components/MenuBar'
-import { Pagination } from '@/components/Pagination'
+import { COLORS, surface } from '@/theme'
+import { Gate, GATE_BG } from '@/components/Gate'
+import { Menu } from '@/components/Menu'
+import { Hero } from '@/components/Hero'
+import { Block } from '@/components/Block'
 import { LanguageToggle } from '@/components/LanguageToggle'
 
-// Per-section background — colorful placeholder palette, swap for the real one.
-const BG = ['#1a1418', '#22303a', '#2b2140', '#1f3328', '#3a2420']
-
-const indexFromHash = (secs) => {
-  const i = secs.findIndex((s) => s.id === location.hash.slice(1))
-  return i >= 0 ? i : 0
-}
-
 export default function App() {
-  const [content, setContent] = useState(null) // decrypted { sections: [...] }
+  const [content, setContent] = useState(null) // decrypted { contact, sections: [...] }
+  const [checking, setChecking] = useState(hasCachedKey) // return visit: don't flash the gate
   const [lang, setLangState] = useState(initialLang)
-  const [current, setCurrent] = useState(0)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [hash, setHash] = useState(location.hash.slice(1)) // "page" or "page/question"
 
-  const sections = content?.sections ?? []
-  const sectionsRef = useRef(sections)
-  sectionsRef.current = sections
-
-  // Return-visit auto-unlock.
   useEffect(() => {
-    unlockFromCache().then((c) => c && setContent(c))
-  }, [])
-
-  // Once content arrives, honor the URL hash.
-  useEffect(() => {
-    if (content) setCurrent(indexFromHash(content.sections))
-  }, [content])
-
-  // Hash <-> section sync: back-button works, refresh stays on the section.
-  useEffect(() => {
-    const onHash = () => setCurrent(indexFromHash(sectionsRef.current))
+    unlockFromCache().then(setContent).finally(() => setChecking(false))
+    const onHash = () => setHash(location.hash.slice(1))
     addEventListener('hashchange', onHash)
     return () => removeEventListener('hashchange', onHash)
   }, [])
 
-  const bg = BG[current % BG.length]
+  const [id] = hash.split('/')
+  const section = content && (content.sections.find((s) => s.id === id) ?? content.sections[0])
+  const bg = COLORS[section?.bg ?? GATE_BG]
 
-  // Bottom toolbar follows the body color (it's a live blur). The top status bar only
-  // samples body once at page load, so on an SPA it freezes — theme-color drives it live
-  // instead. Replacing the meta element forces Safari to repaint the top bar on each change.
+  // Replacing the meta element (not just its value) forces Safari to repaint the top bar.
   useEffect(() => {
+    if (checking) return
     document.documentElement.style.background = bg
     document.body.style.background = bg
     document.querySelector('meta[name=theme-color]')?.remove()
@@ -54,14 +35,21 @@ export default function App() {
     m.name = 'theme-color'
     m.content = bg
     document.head.appendChild(m)
-  }, [bg])
+  }, [bg, checking])
 
-  function go(i) {
-    const n = Math.max(0, Math.min(sections.length - 1, i))
-    location.hash = sections[n].id
-    setCurrent(n)
-    scrollTo({ top: 0 })
-  }
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
+
+  // New page: start at the top, or at the question the link points to.
+  useEffect(() => {
+    if (!content) return
+    const question = hash.includes('/') && document.getElementById(hash)
+    if (question) {
+      question.open = true
+      question.scrollIntoView()
+    } else scrollTo(0, 0)
+  }, [hash, content])
 
   function setLang(l) {
     setLangState(l)
@@ -69,23 +57,23 @@ export default function App() {
   }
 
   const ui = UI[lang]
-  if (!content) return <Gate ui={ui} onUnlock={setContent} />
-
-  const section = sections[current] ?? sections[0]
+  if (checking) return null
+  if (!content) return <Gate ui={ui} lang={lang} setLang={setLang} onUnlock={setContent} />
 
   return (
-    <div className="min-h-dvh flex flex-col text-neutral-100 transition-colors duration-500" style={{ background: bg }}>
-      <MenuBar sections={sections} lang={lang} current={current} onGo={go} open={menuOpen} setOpen={setMenuOpen} bg={bg} />
-
-      {/* max-w caps the layout; mx-auto centers it on massive desktops (the "third breakpoint") */}
-      <main key={section.id} className="flex-1 w-full max-w-2xl mx-auto px-6 py-10 animate-fade">
-        <h1 className="text-fluid-xl font-light tracking-wide mb-6">{section.title[lang]}</h1>
-        <p className="text-fluid-base leading-relaxed whitespace-pre-line text-neutral-100/90">{section.body[lang]}</p>
+    <div className="relative flex min-h-dvh flex-col">
+      <Menu sections={content.sections} section={section} ui={ui} lang={lang} setLang={setLang} />
+      <main key={section.id} className="flex-1">
+        <Hero section={section} lang={lang} />
+        {section.blocks.map((block, i) => (
+          <Block key={i} block={block} page={section.id} sections={content.sections} lang={lang} contact={content.contact} />
+        ))}
       </main>
-
-      <Pagination ui={ui} current={current} count={sections.length} onGo={go} bg={bg} />
-      <footer style={{ background: bg }}>
-        <LanguageToggle lang={lang} setLang={setLang} />
+      <footer style={surface('nuit')}>
+        <div className="mx-auto flex max-w-2xl items-center justify-between px-[18px] py-6">
+          <LanguageToggle lang={lang} setLang={setLang} />
+          <p className="font-bold">{ui.footer}</p>
+        </div>
       </footer>
     </div>
   )

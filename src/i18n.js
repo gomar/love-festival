@@ -14,8 +14,28 @@ export function saveLang(lang) {
   localStorage.setItem(KEY, lang)
 }
 
-// UI chrome strings — plaintext, leak nothing.
+// UI chrome strings: public, they ship in the open bundle. Everything else lives in the encrypted content.
 export const UI = {
-  en: { enter: 'Enter', passphrase: 'Passphrase', wrong: "That passphrase didn't work — try again.", prev: 'Previous', next: 'Next' },
-  fr: { enter: 'Entrer', passphrase: 'Mot de passe', wrong: "Ce mot de passe n'a pas fonctionné — réessayez.", prev: 'Précédent', next: 'Suivant' },
+  en: {
+    hello: 'Hey there!',
+    help: 'The password is in our message.',
+    passphrase: 'Password',
+    enter: "Let's go",
+    wrong: "That's not the one. Maybe copy and paste it from our message?",
+    lost: "Lost it? Reply to our message, we'll send it again.",
+    menu: 'Menu',
+    close: 'Close',
+    footer: 'Made with love',
+  },
+  fr: {
+    hello: 'Coucou !',
+    help: 'Le mot de passe est dans notre message.',
+    passphrase: 'Mot de passe',
+    enter: "Let's go",
+    wrong: "Ce n'est pas le bon. Un petit copier-coller depuis notre message ?",
+    lost: 'Perdu ? Répondez à notre message, on vous le renvoie.',
+    menu: 'Menu',
+    close: 'Fermer',
+    footer: 'Fait avec love',
+  },
 }

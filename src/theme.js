@@ -1,0 +1,15 @@
+// Single source for colors: Tailwind classes, page backgrounds and the browser bar.
+// Values come from the Figma variables.
+export const COLORS = {
+  aqua: '#12c6d3',
+  orange: '#ff6a00',
+  corail: '#ff3b47',
+  creme: '#fff3dd',
+  nuit: '#050b1f',
+}
+
+// Text is always nuit, except on nuit.
+export const surface = (bg) => ({
+  background: COLORS[bg],
+  color: bg === 'nuit' ? COLORS.creme : COLORS.nuit,
+})

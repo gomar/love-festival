@@ -1,15 +1,19 @@
+import { COLORS } from './src/theme.js'
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      // Fluid type via clamp() — scales across breakpoints without juggling.
-      // Button/base min is 1rem (16px) to honor the ≥16px floor.
+      colors: COLORS,
+      fontFamily: { sans: ['"Inter Variable"', 'system-ui', 'sans-serif'] },
+      // Golden ratio scale from a 17px base: 17 → 28 → 45 → 72 (×1.618 each step).
+      // The two big steps shrink on narrow phones; nothing goes below 17px.
       fontSize: {
-        'fluid-sm': 'clamp(0.9rem, 0.85rem + 0.3vw, 1rem)',
-        'fluid-base': 'clamp(1rem, 0.95rem + 0.4vw, 1.15rem)',
-        'fluid-lg': 'clamp(1.25rem, 1.1rem + 1vw, 1.75rem)',
-        'fluid-xl': 'clamp(1.9rem, 1.4rem + 2.6vw, 3.5rem)',
+        body: ['1.0625rem', { lineHeight: '1.45', letterSpacing: '-0.01em' }],
+        title: ['1.75rem', { lineHeight: '1.1', letterSpacing: '-0.03em' }],
+        display: ['clamp(2.25rem, 11.5vw, 2.8125rem)', { lineHeight: '1', letterSpacing: '-0.05em' }],
+        giant: ['clamp(2.8125rem, 18vw, 4.5rem)', { lineHeight: '0.92', letterSpacing: '-0.06em' }],
       },
     },
   },
