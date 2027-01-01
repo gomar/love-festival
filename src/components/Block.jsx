@@ -9,7 +9,7 @@ import { surface } from '@/theme'
 
 // One color block. Every field is optional, the content decides what shows up.
 // `joined`: the block above has the same color, so they read as one.
-export function Block({ block, joined, page, hash, lang, content }) {
+export function Block({ block, joined, page, hash, step, lang, content }) {
   const act = { lang, content }
   if (block.map) return <section style={surface(block.bg)}><FranceMap map={block.map} lang={lang} /></section>
   if (block.art) return <Drawing art={block.art} bg={block.bg} />
@@ -48,7 +48,7 @@ export function Block({ block, joined, page, hash, lang, content }) {
         <Entry key={i} item={item} as={block.title ? 'h3' : 'h2'} className={block.ruled && (i || hasEntry) ? `pt-lg ${block.items[i - 1]?.photos ? '' : 'border-t border-current'}` : ''} {...act} />
       ))}
 
-      {block.faq && <Faq key={hash} items={block.faq} page={page} hash={hash} {...act} />}
+      {block.faq && <Faq items={block.faq} page={page} hash={hash} step={step} {...act} />}
 
       {block.list && (
         <ul className="divide-y divide-current">

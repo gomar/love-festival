@@ -1,5 +1,5 @@
-// What the tab remembers for each step of the visit (see useRoute): how far it was scrolled, and the
-// reply being written. Stays on the device, until the tab is closed.
+// What the tab remembers for each step of the visit (see useRoute): how far it was scrolled, the
+// questions left open, and the reply being written. Stays on the device, until the tab is closed.
 const KEY = 'lf-tab'
 const load = () => {
   try {
@@ -8,7 +8,7 @@ const load = () => {
     return {}
   }
 }
-export const memory = { scroll: {}, reply: {}, ...load() }
+export const memory = { scroll: {}, faq: {}, reply: {}, ...load() }
 
 const save = () => sessionStorage.setItem(KEY, JSON.stringify(memory))
 addEventListener('pagehide', save)

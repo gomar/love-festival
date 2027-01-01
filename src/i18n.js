@@ -32,6 +32,7 @@ export const UI = {
     less: 'One less',
     more: 'One more',
     footer: 'Made with',
+    top: 'Back to top',
   },
   fr: {
     hello: 'Coucou !',
@@ -49,5 +50,6 @@ export const UI = {
     less: 'Un de moins',
     more: 'Un de plus',
     footer: 'Fait avec',
+    top: 'Retour en haut',
   },
 }

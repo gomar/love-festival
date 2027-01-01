@@ -13,6 +13,7 @@ export function useRoute(ready) {
       // A fresh arrival (link, typed address): forget the earlier visit.
       history.replaceState({ step: 0 }, '')
       memory.scroll = {}
+      memory.faq = {}
       memory.reply = {}
     }
     return read()
@@ -26,6 +27,7 @@ export function useRoute(ready) {
       if (history.state?.step === undefined) {
         history.replaceState({ step: step + 1 }, '')
         delete memory.scroll[step + 1]
+        delete memory.faq[step + 1]
         delete memory.reply[step + 1]
       }
       step = history.state.step

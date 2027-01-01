@@ -1,6 +1,6 @@
 import { LANGS } from '@/i18n'
 
-// Lives in the menu, the footer and the gate. Persists via saveLang in App.
+// Lives in the menu, the home footer and the gate. Persists via saveLang in App.
 export function LanguageToggle({ lang, setLang }) {
   return (
     <div className="-mx-sm flex">

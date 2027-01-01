@@ -10,6 +10,7 @@ import { Hero } from '@/components/Hero'
 import { Block } from '@/components/Block'
 import { ReplyForm } from '@/components/ReplyForm'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { ToTop } from '@/components/ToTop'
 
 export default function App() {
   const [content, setContent] = useState(null) // decrypted { event, sections: [...] }
@@ -47,6 +48,7 @@ export default function App() {
   }
 
   const ui = UI[lang]
+  const home = section === content?.sections[0]
   if (checking) return null
   if (!content) return <Gate ui={ui} lang={lang} setLang={setLang} onUnlock={setContent} />
 
@@ -60,20 +62,22 @@ export default function App() {
           <>
             <Hero section={section} lang={lang} content={content} />
             {section.blocks.map((block, i) => (
-              <Block key={i} block={block} joined={section.blocks[i - 1]?.bg === block.bg} page={section.id} hash={hash} lang={lang} content={content} />
+              <Block key={i} block={block} joined={section.blocks[i - 1]?.bg === block.bg} page={section.id} hash={hash} step={step} lang={lang} content={content} />
             ))}
           </>
         )}
       </main>
-      {/* No color of its own: it sits on the last block, which leaves room for it (see Band and Drawing). */}
-      <footer className="absolute inset-x-0 bottom-0">
-        <div className="mx-auto flex h-bar max-w-2xl items-center justify-between px-md">
-          <p className="flex items-center gap-xs font-bold">
-            {ui.footer} <span className="sr-only">love</span><Heart />
-          </p>
-          <LanguageToggle lang={lang} setLang={setLang} />
-        </div>
-      </footer>
+      {/* No color of its own: it sits on the last block, which leaves room for it (see Band and Drawing).
+          Signature and language on the home page only: elsewhere the language is in the menu. */}
+      {!section.blocks.at(-1)?.art?.whole && (
+        <footer className="absolute inset-x-0 bottom-0">
+          <div className="mx-auto grid h-bar max-w-2xl grid-cols-[1fr_auto_1fr] items-center px-md">
+            {home && <p className="flex items-center gap-xs font-bold">{ui.footer} <span className="sr-only">love</span><Heart /></p>}
+            <ToTop label={ui.top} />
+            {home && <div className="col-start-3 justify-self-end"><LanguageToggle lang={lang} setLang={setLang} /></div>}
+          </div>
+        </footer>
+      )}
     </div>
   )
 }
