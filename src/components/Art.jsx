@@ -1,14 +1,5 @@
 import { surface } from '@/theme'
 
-// Illustration slot, until the drawing lands. `art` is then a working title ("2. Voiture").
-export function Art({ art, dark, height = '18rem' }) {
-  return (
-    <div aria-hidden="true" style={{ height }} className={`grid place-items-center ${dark ? 'bg-creme/20' : 'bg-black/[0.14]'}`}>
-      <span style={surface(dark ? 'nuit' : 'creme')} className="px-sm py-xs font-bold">{art}</span>
-    </div>
-  )
-}
-
 // A drawing cut by its frame (shoulders, legs), last on its page: it rests on the footer line.
 // Full width, and on wide screens it keeps the top and loses the bottom.
 // `whole` is for a drawing that only touches the right edge: on wide screens it stays entire, on the right.

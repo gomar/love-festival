@@ -1,4 +1,3 @@
-import { Art } from '@/components/Art'
 import { Band } from '@/components/Band'
 import { Action } from '@/components/Action'
 import { Badge, Lettering, Tape } from '@/components/Tape'
@@ -21,7 +20,7 @@ export function Hero({ section, lang, content, children }) {
   }
   // A short title with someone pointing at it, cut by the block below and by the right edge of the phone.
   // All in %, so the finger stays level with the title at every width.
-  if (art?.src) {
+  if (art) {
     return (
       <Band as="header" bg={bg} pad="pt-[calc(theme(spacing.bar)+theme(spacing.md))]">
         <div className="-mr-md flex justify-between">
@@ -33,7 +32,6 @@ export function Hero({ section, lang, content, children }) {
   }
   return (
     <Band as="header" bg={bg} pad={`pt-[calc(theme(spacing.bar)+theme(spacing.md))] ${blocks[0]?.bg === bg ? 'pb-0' : 'pb-xl'}`} gap="gap-lg">
-      {art && <Art art={art} dark={bg === 'nuit'} height={section.artTall ? '28rem' : undefined} />}
       <h1 className={`font-extrabold ${section.longTitle ? 'text-giant-long' : 'text-giant'}`}>{section.title[lang]}</h1>
       {section.intro && <p className="whitespace-pre-line text-title font-extrabold">{section.intro[lang]}</p>}
       {section.badgeOnPage && <p><Badge bg={bg === 'creme' ? 'nuit' : 'creme'}>{section.badge[lang]}</Badge></p>}
