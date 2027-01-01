@@ -1,8 +1,13 @@
 import { COLORS, surface } from '@/theme'
 
 // Flat painter's tape: highlights words only, never buttons or icons.
-export function Tape({ bg = 'nuit', className = '', style, children }) {
+export function Tape({ bg = 'nuit', className = 'px-sm py-xs', style, children }) {
   return <span style={{ ...surface(bg), ...style }} className={`inline-block ${className}`}>{children}</span>
+}
+
+// The small one next to a title: "en mai".
+export function Badge({ bg = 'aqua', children }) {
+  return <Tape bg={bg} className="shrink-0 px-sm py-xs text-body font-bold leading-tight">{children}</Tape>
 }
 
 // Two rows of giant letters with a strip of tape across. Everything scales with the letters.

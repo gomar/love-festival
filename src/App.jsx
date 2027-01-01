@@ -4,13 +4,14 @@ import { initialLang, saveLang, UI } from '@/i18n'
 import { COLORS, surface } from '@/theme'
 import { Gate, GATE_BG } from '@/components/Gate'
 import { HomeLink, Nav } from '@/components/Nav'
+import { Heart } from '@/components/icons'
 import { Hero } from '@/components/Hero'
 import { Block } from '@/components/Block'
 import { ReplyForm } from '@/components/ReplyForm'
 import { LanguageToggle } from '@/components/LanguageToggle'
 
 export default function App() {
-  const [content, setContent] = useState(null) // decrypted { contact, event, sections: [...] }
+  const [content, setContent] = useState(null) // decrypted { event, sections: [...] }
   const [checking, setChecking] = useState(hasCachedKey) // return visit: don't flash the gate
   const [lang, setLangState] = useState(initialLang)
   const [hash, setHash] = useState(location.hash.slice(1)) // "page" or "page/question"
@@ -78,10 +79,12 @@ export default function App() {
         )}
       </main>
       <footer style={surface(section.bg === 'corail' && !isHome ? 'creme' : 'corail')}>
-        <div className="mx-auto flex h-[72px] max-w-2xl items-center justify-between px-[18px]">
+        <div className="mx-auto flex h-bar max-w-2xl items-center justify-between px-md">
           {!isHome && <HomeLink home={content.sections[0]} lang={lang} />}
-          <p className="font-bold">{ui.footer}</p>
-          <LanguageToggle lang={lang} setLang={setLang} className="-mr-[9px]" pad="px-[9px]" />
+          <p className="flex items-center gap-xs font-bold">
+            {ui.footer} <span className="sr-only">love</span><Heart />
+          </p>
+          <LanguageToggle lang={lang} setLang={setLang} />
         </div>
       </footer>
     </div>

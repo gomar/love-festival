@@ -1,40 +1,44 @@
-import { useRef, useState } from 'react'
-import { surface } from '@/theme'
+import { useState } from 'react'
 import { sendReply } from '@/lib/reply'
+import { Band } from '@/components/Band'
+import { Field } from '@/components/Field'
 import { Hero } from '@/components/Hero'
+import { Minus, Plus, Send } from '@/components/icons'
 import { Pill } from '@/components/Pill'
 
-function Choice({ name, value, label, filled, ...props }) {
+// One question, one answer. `hideLabel` when the page title already asks it.
+function Choices({ name, label, hideLabel, options, lang, filled, ...props }) {
   return (
-    <label className={`flex min-h-14 cursor-pointer items-center gap-3.5 border-2 border-nuit px-4 py-3 font-bold has-[:checked]:shadow-[inset_0_0_0_3px_#050b1f] has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-[3px] ${filled ? 'bg-creme' : ''}`}>
-      <input type="radio" name={name} value={value} className="radio focus-visible:outline-none" {...props} />
-      {label}
-    </label>
-  )
-}
-
-function Question({ q, name, lang }) {
-  return (
-    <fieldset className="flex flex-col gap-2.5">
-      <legend className="float-left text-label font-extrabold">{q.label[lang]}</legend>
-      {Object.entries(q.options).map(([value, label]) => (
-        <Choice key={value} name={name} value={value} label={label[lang]} />
+    <fieldset className="flex flex-col gap-sm">
+      <legend className={hideLabel ? 'sr-only' : 'float-left text-label font-extrabold'}>{label}</legend>
+      {Object.entries(options).map(([value, text]) => (
+        <label
+          key={value}
+          className={`flex min-h-control cursor-pointer items-center gap-md border border-nuit px-md font-bold has-[:checked]:shadow-[inset_0_0_0_2px] has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-[3px] ${filled ? 'bg-creme' : ''}`}
+        >
+          <input type="radio" name={name} value={value} className="radio focus-visible:outline-none" {...props} />
+          {text[lang]}
+        </label>
       ))}
     </fieldset>
   )
 }
 
+const MAX = 20
+
 function Counter({ name, label, min, start, ui }) {
-  const input = useRef(null)
-  const step = 'grid w-[52px] place-items-center'
+  const [n, setN] = useState(start)
+  const step = (by) => setN(Math.min(MAX, Math.max(min, Number(n) + by)))
+  const round = 'grid h-tap w-tap place-items-center rounded-full border-thin border-nuit aria-disabled:opacity-35'
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-md">
       <label htmlFor={name} className="font-bold">{label}</label>
-      <div className="flex h-[60px] border-2 border-nuit text-title font-extrabold">
-        <button type="button" aria-label={`${ui.less} (${label})`} className={step} onClick={() => input.current.stepDown()}>–</button>
-        <input ref={input} id={name} name={name} type="number" inputMode="numeric" min={min} max="20" required defaultValue={start}
-          className="w-[52px] rounded-none bg-transparent text-center" />
-        <button type="button" aria-label={`${ui.more} (${label})`} className={step} onClick={() => input.current.stepUp()}>+</button>
+      <div className="flex items-center">
+        {/* aria-disabled, not disabled: the button keeps the focus when it reaches the limit. */}
+        <button type="button" aria-label={`${ui.less} (${label})`} aria-disabled={n <= min} className={round} onClick={() => step(-1)}><Minus /></button>
+        <input id={name} name={name} type="number" inputMode="numeric" min={min} max={MAX} required value={n} onChange={(e) => setN(e.target.value)}
+          className="h-tap w-tap rounded-none bg-transparent text-center text-label font-extrabold" />
+        <button type="button" aria-label={`${ui.more} (${label})`} aria-disabled={n >= MAX} className={round} onClick={() => step(1)}><Plus /></button>
       </div>
     </div>
   )
@@ -69,58 +73,41 @@ export function ReplyForm({ section, ui, lang, content }) {
   return (
     <form onSubmit={submit} className="flex flex-1 flex-col">
       <Hero section={section} lang={lang} content={content}>
-        <fieldset className="flex flex-col gap-2.5">
-          <legend className="sr-only">{section.title[lang]}</legend>
-          {Object.entries(f.coming).map(([value, label]) => (
-            <Choice key={value} name="coming" value={value} label={label[lang]} filled required onChange={() => setComing(value)} />
-          ))}
-        </fieldset>
+        <Choices name="coming" label={section.title[lang]} hideLabel options={f.coming} lang={lang} filled required onChange={(e) => setComing(e.target.value)} />
       </Hero>
 
       {coming && (
-        <section style={surface('creme')} className="flex-1">
-          <div className="mx-auto flex max-w-2xl flex-col gap-7 px-[18px] pb-12 pt-10">
-            <div className="flex flex-col gap-2.5">
-              <label htmlFor="names" className="text-label font-extrabold">{f.names.label[lang]}</label>
-              <input id="names" name="names" autoComplete="name" maxLength={200} aria-invalid={missing} aria-describedby="names-error"
-                onChange={() => setMissing(false)} className={`field h-14 ${missing ? '!border-4 !border-corail' : ''}`} />
-              <p id="names-error" role="alert" className="font-bold empty:hidden">{missing && f.names.error[lang]}</p>
-            </div>
+        <Band bg="creme" gap="gap-lg">
+          <Field id="names" label={f.names.label[lang]} error={missing && f.names.error[lang]}>
+            <input id="names" name="names" autoComplete="name" maxLength={200} aria-invalid={missing} aria-describedby="names-error"
+              onChange={() => setMissing(false)} className="field" />
+          </Field>
 
-            {coming === 'yes' && (
-              <>
-                <fieldset className="flex flex-col gap-2.5">
-                  <legend className="float-left text-label font-extrabold">{f.count.label[lang]}</legend>
-                  <Counter name="adults" label={f.count.adults[lang]} min="1" start="2" ui={ui} />
-                  <Counter name="kids" label={f.count.kids[lang]} min="0" start="0" ui={ui} />
-                </fieldset>
-                <div className="flex flex-col gap-2.5">
-                  <div>
-                    <label htmlFor="diet" className="block text-label font-extrabold">{f.diet.label[lang]}</label>
-                    <p id="diet-help">{f.diet.help[lang]}</p>
-                  </div>
-                  <input id="diet" name="diet" maxLength={500} aria-describedby="diet-help" className="field h-14" />
-                </div>
-                <Question name="saturday" q={f.saturday} lang={lang} />
-                <Question name="sleep" q={f.sleep} lang={lang} />
-              </>
-            )}
+          {coming === 'yes' && (
+            <>
+              <fieldset className="flex flex-col gap-sm">
+                <legend className="float-left text-label font-extrabold">{f.count.label[lang]}</legend>
+                <Counter name="adults" label={f.count.adults[lang]} min={1} start={2} ui={ui} />
+                <Counter name="kids" label={f.count.kids[lang]} min={0} start={0} ui={ui} />
+              </fieldset>
+              <Field id="diet" label={f.diet.label[lang]} help={f.diet.help[lang]}>
+                <input id="diet" name="diet" maxLength={500} aria-describedby="diet-help" className="field" />
+              </Field>
+              <Choices name="saturday" label={f.saturday.label[lang]} options={f.saturday.options} lang={lang} />
+              <Choices name="sleep" label={f.sleep.label[lang]} options={f.sleep.options} lang={lang} />
+            </>
+          )}
 
-            <div className="flex flex-col gap-2.5">
-              <div>
-                <label htmlFor="note" className="block text-label font-extrabold">{f.note.label[lang]}</label>
-                <p id="note-help">{f.note.help[lang]}</p>
-              </div>
-              <textarea id="note" name="note" maxLength={2000} aria-describedby="note-help" className="field h-32 resize-none py-3.5" />
-            </div>
+          <Field id="note" label={f.note.label[lang]} help={(coming === 'maybe' ? f.note.helpMaybe : f.note.help)[lang]}>
+            <textarea id="note" name="note" rows={4} maxLength={2000} aria-describedby="note-help" className="field resize-none py-md" />
+          </Field>
 
-            <div className="flex flex-col gap-3.5">
-              <p role="alert" className="border-4 border-corail px-3 py-1.5 font-bold empty:hidden">{state === 'failed' && f.error[lang]}</p>
-              <Pill as="button" solid disabled={state === 'busy'}>{f.submit[lang]}</Pill>
-              <p>{f.after[lang]}</p>
-            </div>
+          <div className="flex flex-col gap-md">
+            <p role="alert" className="border-thick border-corail px-sm py-xs font-bold empty:hidden">{state === 'failed' && f.error[lang]}</p>
+            <Pill as="button" solid icon={Send} disabled={state === 'busy'}>{f.submit[lang]}</Pill>
+            <p>{f.after[lang]}</p>
           </div>
-        </section>
+        </Band>
       )}
     </form>
   )

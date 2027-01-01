@@ -7,9 +7,12 @@
 body { @apply font-sans text-body text-nuit antialiased; }
 
 /* Form controls, native inputs underneath. */
-.field { @apply block w-full rounded-none border-2 border-nuit bg-transparent px-4 text-body; }
-.radio { @apply h-6 w-6 shrink-0 appearance-none rounded-full border-[2.5px] border-nuit; }
-.radio:checked { background: radial-gradient(circle, currentColor 6px, transparent 6.5px); }
+@layer components {
+  .field { @apply block min-h-control w-full rounded-none border border-nuit bg-transparent px-md text-body; }
+  .field[aria-invalid='true'] { @apply border-thick border-corail; }
+  .radio { @apply shrink-0 appearance-none rounded-full border border-nuit; width: 1.5rem; height: 1.5rem; }
+  .radio:checked { background: radial-gradient(circle, currentColor 6px, transparent 6.5px); }
+}
 input[type=number] { appearance: textfield; }
 input[type=number]::-webkit-inner-spin-button { display: none; }
 

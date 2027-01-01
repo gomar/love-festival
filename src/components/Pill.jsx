@@ -1,18 +1,15 @@
-import { Arrow } from '@/components/icons'
-
-// The one button. Outline everywhere; solid only to validate (enter, send).
-export function Pill({ as: Tag = 'a', solid, children, ...props }) {
+// Something happens: send, add, open another app or site. An icon says what.
+// Outline by default; solid only for THE gesture of the screen (enter, send).
+export function Pill({ as: Tag = 'a', solid, icon: Icon, iconAfter, children, ...props }) {
   return (
     <Tag
       {...props}
-      className={`flex min-h-16 w-full items-center justify-between gap-3 rounded-[2rem] py-2 pr-2 text-left text-label font-extrabold disabled:opacity-60 ${
-        solid ? 'bg-nuit pl-[26px] text-creme' : 'border-[2.5px] border-nuit py-[5.5px] pl-[26px] text-nuit'
-      }`}
+      className={`flex min-h-control w-full items-center justify-center gap-sm rounded-full border border-nuit px-md text-center text-label font-extrabold disabled:opacity-60 ${
+        solid ? 'bg-nuit text-creme' : 'text-nuit'
+      } ${iconAfter ? 'flex-row-reverse' : ''}`}
     >
+      {Icon && <Icon />}
       {children}
-      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ${solid ? 'bg-creme text-nuit' : 'bg-nuit text-creme'}`}>
-        <Arrow />
-      </span>
     </Tag>
   )
 }

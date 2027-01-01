@@ -26,7 +26,7 @@ export const UI = {
     close: 'Close',
     less: 'One less',
     more: 'One more',
-    footer: 'Made with love',
+    footer: 'Made with',
   },
   fr: {
     hello: 'Coucou !',
@@ -38,6 +38,6 @@ export const UI = {
     close: 'Fermer',
     less: 'Un de moins',
     more: 'Un de plus',
-    footer: 'Fait avec love',
+    footer: 'Fait avec',
   },
 }

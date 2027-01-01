@@ -1,5 +1,8 @@
+import { PageLink } from '@/components/PageLink'
 import { Pill } from '@/components/Pill'
+import { Calendar, Moon, Pin } from '@/components/icons'
 
+const ICONS = { calendar: Calendar, moon: Moon, pin: Pin }
 const icsText = (s) => s.replace(/[\\;,]/g, '\\$&')
 
 // The event as a calendar file, built on the fly from the (private) content.
@@ -13,19 +16,21 @@ export function calendarHref({ title, location, start, end }, lang) {
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join('\r\n'))}`
 }
 
-// A link from the content: "#page", "#page/question", "https://…", "contact" or "calendar".
-// An empty destination is a placeholder: shown, but not clickable.
-export function Action({ action, lang, content }) {
-  const calendar = action.to === 'calendar'
-  const href = calendar ? calendarHref(content.event, lang) : action.to === 'contact' ? content.contact : action.to
+// The destination picks the shape. "#page" or "#page/question" is a link, the rest is a button:
+// "https://…" or "calendar". An empty destination is a placeholder: shown, but not clickable.
+export function Action({ action, lang, content, big, stretch }) {
+  const { to, icon, label } = action
+  if (to.startsWith('#')) return <PageLink href={to} big={big} stretch={stretch}>{label[lang]}</PageLink>
+
+  const calendar = to === 'calendar'
   return (
     <Pill
-      href={href || undefined}
-      aria-disabled={href ? undefined : true}
-      {...(calendar && { download: 'love-festival.ics' })}
-      {...(href?.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}
+      href={(calendar ? calendarHref(content.event, lang) : to) || undefined}
+      aria-disabled={to ? undefined : true}
+      icon={ICONS[calendar ? 'calendar' : icon]}
+      {...(calendar ? { download: 'love-festival.ics' } : to && { target: '_blank', rel: 'noreferrer' })}
     >
-      {action.label[lang]}
+      {label[lang]}
     </Pill>
   )
 }
