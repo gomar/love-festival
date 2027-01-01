@@ -6,6 +6,7 @@ export const COLORS = {
   corail: '#ff3b47',
   creme: '#fff3dd',
   nuit: '#050b1f',
+  erreur: '#d0101f', // corail, darker: only for error text on creme (contrast 5)
 }
 
 // Text is always nuit, except on nuit.
