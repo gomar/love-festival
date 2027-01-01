@@ -1,6 +1,14 @@
 // Ported from the tested vanilla gate. Decryption success IS the auth check.
 const ITER = 600000 // must match build.js
 
+// Local dev only: password "test" opens the plaintext from the private repo (see vite.config.js).
+// import.meta.env.DEV is false in builds, so none of this ships.
+async function devContent() {
+  const r = await fetch('/love-festival/dev-content.json')
+  if (!r.ok) throw new Error('love-festival-source not found next to this repo')
+  return r.json()
+}
+
 async function fetchBytes(name) {
   const r = await fetch(import.meta.env.BASE_URL + name, { cache: 'no-store' })
   if (!r.ok) throw new Error(`fetch ${name}: ${r.status}`)
@@ -35,6 +43,12 @@ async function cacheKey(key) {
 
 // Try a passphrase → decrypted content, or throws on failure.
 export async function unlock(passphrase) {
+  if (import.meta.env.DEV) {
+    if (passphrase !== 'test') throw new Error('wrong dev password')
+    const content = await devContent()
+    localStorage.setItem('lf-key', 'dev')
+    return content
+  }
   const salt = await fetchBytes('salt.bin')
   const key = await deriveKey(passphrase, salt)
   const content = await decryptWith(key)
@@ -42,11 +56,14 @@ export async function unlock(passphrase) {
   return content
 }
 
+export const hasCachedKey = () => localStorage.getItem('lf-key') !== null
+
 // Return visit: try the cached key. Resolves to content, or null if none/stale.
 export async function unlockFromCache() {
   const b64 = localStorage.getItem('lf-key')
   if (!b64) return null
   try {
+    if (import.meta.env.DEV) return await devContent()
     const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
     const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['decrypt'])
     return await decryptWith(key)
