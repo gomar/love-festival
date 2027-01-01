@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { LanguageToggle } from '@/components/LanguageToggle'
-import { Burger, Cross } from '@/components/icons'
+import { Back, Burger, Cross } from '@/components/icons'
 import { Badge, Tape } from '@/components/Tape'
 import { surface } from '@/theme'
 
-function IconButton({ as: Tag = 'button', label, className = '', children, ...props }) {
+function IconButton({ label, className = '', children, ...props }) {
   return (
-    <Tag aria-label={label} className={`grid h-tap w-tap place-items-center ${className}`} {...props}>
+    <button aria-label={label} className={`grid h-tap w-tap place-items-center ${className}`} {...props}>
       {children}
-    </Tag>
+    </button>
   )
 }
 
 // 8 of margin + the empty edge of a 44 button: the icons line up with the text below.
 const BAR = 'mx-auto flex h-bar max-w-2xl items-center justify-between px-sm'
 
-// Two floating buttons (home, menu) + full-screen menu. Native <dialog>: focus trap, Escape and inert page for free.
-export function Nav({ sections, section, ui, lang, setLang }) {
+// Floating back arrow, home link and menu button + full-screen menu. Native <dialog>: focus trap, Escape and inert page for free.
+export function Nav({ sections, section, step, ui, lang, setLang }) {
   const dialog = useRef(null)
   const close = () => dialog.current.close()
   const home = sections[0]
@@ -40,14 +40,15 @@ export function Nav({ sections, section, ui, lang, setLang }) {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-20">
         <div className={BAR}>
           {section !== home && (
-            // The giant home lettering, as a logo. Going back is the browser's job.
-            <IconButton as="a" href={`#${home.id}`} label={`Love Festival, ${home.label[lang]}`} {...float}>
-              <span className="text-center text-label font-extrabold !leading-[0.8] !tracking-[-0.06em]">LO<br />VE</span>
-            </IconButton>
+            <>
+              <IconButton label={ui.back} onClick={() => (step > 0 ? history.back() : location.assign(`#${home.id}`))} {...float}><Back /></IconButton>
+              <a href={`#${home.id}`} style={float.style} className={`flex h-tap items-center px-md text-label font-extrabold ${float.className}`}>
+                Love<span className="sr-only">, {home.label[lang]}</span>
+              </a>
+            </>
           )}
-          <span className="ml-auto flex">
-            <IconButton label={ui.menu} onClick={() => dialog.current.showModal()} {...float}><Burger size={22} /></IconButton>
-          </span>
+          {section === home && <span />}
+          <IconButton label={ui.menu} onClick={() => dialog.current.showModal()} {...float}><Burger size={22} /></IconButton>
         </div>
       </header>
 
@@ -64,7 +65,10 @@ export function Nav({ sections, section, ui, lang, setLang }) {
                     <a
                       href={`#${s.id}`}
                       onClick={(e) => {
-                        if (s === section) e.preventDefault() // already here: not a new step to go back from
+                        if (s === section) { // already here: back to the top, not a new step
+                          e.preventDefault()
+                          scrollTo(0, 0)
+                        }
                         close()
                       }}
                       aria-current={s === section ? 'page' : undefined}

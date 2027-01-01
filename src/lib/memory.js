@@ -1,5 +1,5 @@
-// What the tab remembers until it is closed: where each page was scrolled, and the reply
-// being written. Stays on the device, and survives a reload.
+// What the tab remembers for each step of the visit (see useRoute): how far it was scrolled, and the
+// reply being written. Stays on the device, until the tab is closed.
 const KEY = 'lf-tab'
 const load = () => {
   try {
