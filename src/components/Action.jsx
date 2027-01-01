@@ -1,8 +1,8 @@
 import { PageLink } from '@/components/PageLink'
 import { Pill } from '@/components/Pill'
-import { Calendar, Moon, Pin } from '@/components/icons'
+import { Airbnb, Calendar, GoogleMaps, Waze } from '@/components/icons'
 
-const ICONS = { calendar: Calendar, moon: Moon, pin: Pin }
+const ICONS = { calendar: Calendar, waze: Waze, maps: GoogleMaps, airbnb: Airbnb }
 const icsText = (s) => s.replace(/[\\;,]/g, '\\$&')
 
 // The event as a calendar file, built on the fly from the (private) content.

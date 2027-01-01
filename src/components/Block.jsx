@@ -26,10 +26,11 @@ export function Block({ block, joined, page, hash, lang, content }) {
     )
   }
 
-  // A faq starts right at the edge: its first line is the separation.
+  // A faq starts right at the edge: its first line is the separation. A list fills its block.
+  const pad = block.list ? '' : joined || block.faq ? 'pb-xl' : undefined
   const hasEntry = block.title || block.text
   return (
-    <Band bg={block.bg} pad={joined || block.faq ? 'pb-xl' : undefined} gap={block.ruled || block.letters ? 'gap-lg' : block.items ? 'gap-xl' : 'gap-md'}>
+    <Band bg={block.bg} pad={pad} gap={block.ruled || block.letters ? 'gap-lg' : block.items ? 'gap-xl' : 'gap-md'}>
       {block.letters && (
         <Lettering
           label={`${block.letters.tape[lang]} ${block.letters.top[lang]}${block.letters.bottom[lang]}`}
@@ -50,9 +51,9 @@ export function Block({ block, joined, page, hash, lang, content }) {
       {block.faq && <Faq key={hash} items={block.faq} page={page} hash={hash} {...act} />}
 
       {block.list && (
-        <ul className="border-b border-current">
+        <ul className="divide-y divide-current">
           {content.sections.filter((s) => block.list.includes(s.id)).map((s) => (
-            <li key={s.id} className="border-t border-current">
+            <li key={s.id}>
               <a href={`#${s.id}`} className="flex items-center gap-sm py-lg text-title font-extrabold">
                 {s.label[lang]}
                 {s.badge && <span className="-my-xs flex"><Badge>{s.badge[lang]}</Badge></span>}
