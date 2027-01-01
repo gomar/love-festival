@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { hasCachedKey, unlockFromCache } from '@/lib/crypto'
 import { initialLang, saveLang, UI } from '@/i18n'
-import { COLORS, surface } from '@/theme'
+import { useRoute } from '@/lib/useRoute'
+import { COLORS } from '@/theme'
 import { Gate, GATE_BG } from '@/components/Gate'
-import { HomeLink, Nav } from '@/components/Nav'
+import { Nav } from '@/components/Nav'
 import { Heart } from '@/components/icons'
 import { Hero } from '@/components/Hero'
 import { Block } from '@/components/Block'
@@ -14,13 +15,10 @@ export default function App() {
   const [content, setContent] = useState(null) // decrypted { event, sections: [...] }
   const [checking, setChecking] = useState(hasCachedKey) // return visit: don't flash the gate
   const [lang, setLangState] = useState(initialLang)
-  const [hash, setHash] = useState(location.hash.slice(1)) // "page" or "page/question"
+  const { hash, step } = useRoute(!!content)
 
   useEffect(() => {
     unlockFromCache().then(setContent).finally(() => setChecking(false))
-    const onHash = () => setHash(location.hash.slice(1))
-    addEventListener('hashchange', onHash)
-    return () => removeEventListener('hashchange', onHash)
   }, [])
 
   const [id] = hash.split('/')
@@ -43,44 +41,33 @@ export default function App() {
     document.documentElement.lang = lang
   }, [lang])
 
-  // New page: start at the top, or at the question the link points to.
-  useEffect(() => {
-    if (!content) return
-    const question = hash.includes('/') && document.getElementById(hash)
-    if (question) {
-      question.open = true
-      question.scrollIntoView()
-    } else scrollTo(0, 0)
-  }, [hash, content])
-
   function setLang(l) {
     setLangState(l)
     saveLang(l)
   }
 
   const ui = UI[lang]
-  const isHome = section === content?.sections[0]
   if (checking) return null
   if (!content) return <Gate ui={ui} lang={lang} setLang={setLang} onUnlock={setContent} />
 
   return (
     <div className="relative flex min-h-dvh flex-col">
-      <Nav sections={content.sections} section={section} ui={ui} lang={lang} setLang={setLang} />
-      <main key={section.id} className="flex flex-1 flex-col">
+      <Nav sections={content.sections} section={section} step={step} ui={ui} lang={lang} setLang={setLang} />
+      <main key={section.id} tabIndex={-1} className="flex flex-1 flex-col outline-none">
         {section.form ? (
           <ReplyForm section={section} ui={ui} lang={lang} content={content} />
         ) : (
           <>
             <Hero section={section} lang={lang} content={content} />
             {section.blocks.map((block, i) => (
-              <Block key={i} block={block} joined={section.blocks[i - 1]?.bg === block.bg} page={section.id} lang={lang} content={content} />
+              <Block key={i} block={block} joined={section.blocks[i - 1]?.bg === block.bg} page={section.id} hash={hash} lang={lang} content={content} />
             ))}
           </>
         )}
       </main>
-      <footer style={surface(section.bg === 'corail' && !isHome ? 'creme' : 'corail')}>
+      {/* No color of its own: it sits on the last block, which leaves room for it (see Band). */}
+      <footer className="absolute inset-x-0 bottom-0">
         <div className="mx-auto flex h-bar max-w-2xl items-center justify-between px-md">
-          {!isHome && <HomeLink home={content.sections[0]} lang={lang} />}
           <p className="flex items-center gap-xs font-bold">
             {ui.footer} <span className="sr-only">love</span><Heart />
           </p>

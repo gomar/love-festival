@@ -19,6 +19,7 @@ export default {
       bar: '64px', // top bar and footer
     },
     borderWidth: { 0: '0px', thin: '1.5px', DEFAULT: '2px', thick: '4px' },
+    borderRadius: { none: '0px', DEFAULT: '2px', full: '9999px' },
     extend: {
       colors: COLORS,
       fontFamily: { sans: ['"Inter Variable"', 'system-ui', 'sans-serif'] },

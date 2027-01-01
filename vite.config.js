@@ -2,11 +2,13 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import fs from 'fs'
 import path from 'path'
+import { createRequire } from 'module'
 
 // Dev server only: serves the private repo's plaintext, and reloads when it changes.
 // Never part of a build (apply: 'serve').
 const devContent = () => {
-  const file = path.resolve(__dirname, '../love-festival-source/source/content.json')
+  const source = path.resolve(__dirname, '../love-festival-source')
+  const file = path.join(source, 'source/content.json')
   return {
     name: 'dev-content',
     apply: 'serve',
@@ -16,7 +18,7 @@ const devContent = () => {
       server.middlewares.use('/love-festival/dev-content.json', (_, res) => {
         if (!fs.existsSync(file)) return res.writeHead(404).end()
         res.setHeader('Content-Type', 'application/json')
-        res.end(fs.readFileSync(file))
+        res.end(createRequire(import.meta.url)(path.join(source, 'content.js')).readContent())
       })
     },
   }

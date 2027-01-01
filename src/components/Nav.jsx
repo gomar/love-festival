@@ -3,42 +3,41 @@ import { LanguageToggle } from '@/components/LanguageToggle'
 import { Back, Burger, Cross } from '@/components/icons'
 import { Badge, Tape } from '@/components/Tape'
 
-export function HomeLink({ home, lang }) {
-  return (
-    <a href={`#${home.id}`} className="flex h-tap items-center gap-sm text-label font-extrabold">
-      <Back /> {home.label[lang]}
-    </a>
-  )
-}
+// Floats over every color, so it brings its own light background.
+const FLOAT = 'rounded-full bg-creme/70 text-nuit backdrop-blur pointer-events-auto'
 
-function IconButton({ label, onClick, children }) {
+function IconButton({ label, onClick, className = '', children }) {
   return (
-    <button aria-label={label} onClick={onClick} className="-mr-sm ml-auto grid h-tap w-tap place-items-center">
+    <button aria-label={label} onClick={onClick} className={`grid h-tap w-tap place-items-center ${className}`}>
       {children}
     </button>
   )
 }
 
-const BAR = 'mx-auto flex h-bar max-w-2xl items-center px-md'
+const BAR = 'mx-auto flex h-bar max-w-2xl items-center justify-between px-md'
 
-// Top bar + full-screen menu. Native <dialog>: focus trap, Escape and inert page for free.
-export function Nav({ sections, section, ui, lang, setLang }) {
+// Two floating buttons (back, menu) + full-screen menu. Native <dialog>: focus trap, Escape and inert page for free.
+export function Nav({ sections, section, step, ui, lang, setLang }) {
   const dialog = useRef(null)
   const close = () => dialog.current.close()
   const home = sections[0]
   return (
     <>
-      <div className={`absolute inset-x-0 top-0 z-20 ${section.bg === 'nuit' ? 'text-creme' : 'text-nuit'}`}>
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-20">
         <div className={BAR}>
-          {section !== home && <HomeLink home={home} lang={lang} />}
-          <IconButton label={ui.menu} onClick={() => dialog.current.showModal()}><Burger /></IconButton>
+          {section !== home && (
+            <IconButton label={ui.back} className={FLOAT} onClick={() => (step > 0 ? history.back() : location.assign(`#${home.id}`))}>
+              <Back />
+            </IconButton>
+          )}
+          <IconButton label={ui.menu} className={`ml-auto ${FLOAT}`} onClick={() => dialog.current.showModal()}><Burger size={22} /></IconButton>
         </div>
       </div>
 
       <dialog ref={dialog} aria-label={ui.menu} className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-nuit text-creme">
         <div className="flex min-h-full flex-col">
           <div className={`${BAR} w-full`}>
-            <IconButton label={ui.close} onClick={close}><Cross /></IconButton>
+            <IconButton label={ui.close} className="ml-auto" onClick={close}><Cross /></IconButton>
           </div>
           <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-between gap-lg px-md pb-md">
             <nav>
@@ -47,7 +46,10 @@ export function Nav({ sections, section, ui, lang, setLang }) {
                   <li key={s.id}>
                     <a
                       href={`#${s.id}`}
-                      onClick={close}
+                      onClick={(e) => {
+                        if (s === section) e.preventDefault() // already here: not a new step to go back from
+                        close()
+                      }}
                       aria-current={s === section ? 'page' : undefined}
                       className="flex w-fit items-center gap-sm text-display font-extrabold"
                     >

@@ -16,6 +16,14 @@ export function calendarHref({ title, location, start, end }, lang) {
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join('\r\n'))}`
 }
 
+// Android has no reliable app for calendar files: open Google Calendar there, ready to save.
+// Everywhere else (iPhone, Mac, Windows) the file opens the guest's own calendar.
+const ANDROID = /Android/i.test(navigator.userAgent)
+export function googleCalendarHref({ title, location, start, end }, lang) {
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: title[lang], dates: `${start}/${end}`, location: location[lang] })
+  return `https://calendar.google.com/calendar/render?${q}`
+}
+
 // The destination picks the shape. "#page" or "#page/question" is a link, the rest is a button:
 // "https://…" or "calendar". An empty destination is a placeholder: shown, but not clickable.
 export function Action({ action, lang, content, big, stretch }) {
@@ -23,12 +31,13 @@ export function Action({ action, lang, content, big, stretch }) {
   if (to.startsWith('#')) return <PageLink href={to} big={big} stretch={stretch}>{label[lang]}</PageLink>
 
   const calendar = to === 'calendar'
+  const file = calendar && !ANDROID
   return (
     <Pill
-      href={(calendar ? calendarHref(content.event, lang) : to) || undefined}
+      href={(calendar ? (file ? calendarHref : googleCalendarHref)(content.event, lang) : to) || undefined}
       aria-disabled={to ? undefined : true}
       icon={ICONS[calendar ? 'calendar' : icon]}
-      {...(calendar ? { download: 'love-festival.ics' } : to && { target: '_blank', rel: 'noreferrer' })}
+      {...(file ? { download: 'love-festival.ics' } : to && { target: '_blank', rel: 'noreferrer' })}
     >
       {label[lang]}
     </Pill>

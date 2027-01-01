@@ -1,7 +1,7 @@
 // Label, optional help, the control, and the error right below it. `id` ties them together.
 export function Field({ id, label, help, error, errorClassName = '', children }) {
   return (
-    <div className="flex flex-col gap-sm">
+    <div className="flex flex-col gap-md">
       <div>
         <label htmlFor={id} className="block text-label font-extrabold">{label}</label>
         {help && <p id={`${id}-help`}>{help}</p>}

@@ -23,3 +23,5 @@ export const Minus = icon(16, 2, 'M2 8h12')
 export const Plus = icon(16, 2, 'M2 8h12M8 2v12')
 
 export const Heart = icon(22, 2, 'M11 18.8C5 14.7 2.75 11.5 2.75 8.25A4.4 4.4 0 0 1 11 6.4a4.4 4.4 0 0 1 8.25 1.85c0 3.25-2.25 6.45-8.25 10.55z')
+export const Pause = icon(16, 2, 'M5 3v10M11 3v10')
+export const Play = icon(16, 2, 'M4 3l9 5-9 5z')
