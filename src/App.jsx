@@ -1,52 +1,34 @@
-import { useEffect, useRef, useState } from 'react'
-import { unlockFromCache } from '@/lib/crypto'
+import { useEffect, useState } from 'react'
+import { hasCachedKey, unlockFromCache } from '@/lib/crypto'
 import { initialLang, saveLang, UI } from '@/i18n'
-import { Gate } from '@/components/Gate'
-import { MenuBar } from '@/components/MenuBar'
-import { Pagination } from '@/components/Pagination'
+import { useRoute } from '@/lib/useRoute'
+import { COLORS } from '@/theme'
+import { Gate, GATE_BG } from '@/components/Gate'
+import { Nav } from '@/components/Nav'
+import { Heart } from '@/components/icons'
+import { Hero } from '@/components/Hero'
+import { Block } from '@/components/Block'
+import { ReplyForm } from '@/components/ReplyForm'
 import { LanguageToggle } from '@/components/LanguageToggle'
-
-// Per-section background — colorful placeholder palette, swap for the real one.
-const BG = ['#1a1418', '#22303a', '#2b2140', '#1f3328', '#3a2420']
-
-const indexFromHash = (secs) => {
-  const i = secs.findIndex((s) => s.id === location.hash.slice(1))
-  return i >= 0 ? i : 0
-}
+import { ToTop } from '@/components/ToTop'
 
 export default function App() {
-  const [content, setContent] = useState(null) // decrypted { sections: [...] }
+  const [content, setContent] = useState(null) // decrypted { event, sections: [...] }
+  const [checking, setChecking] = useState(hasCachedKey) // return visit: don't flash the gate
   const [lang, setLangState] = useState(initialLang)
-  const [current, setCurrent] = useState(0)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const { hash, step } = useRoute(!!content)
 
-  const sections = content?.sections ?? []
-  const sectionsRef = useRef(sections)
-  sectionsRef.current = sections
-
-  // Return-visit auto-unlock.
   useEffect(() => {
-    unlockFromCache().then((c) => c && setContent(c))
+    unlockFromCache().then(setContent).finally(() => setChecking(false))
   }, [])
 
-  // Once content arrives, honor the URL hash.
-  useEffect(() => {
-    if (content) setCurrent(indexFromHash(content.sections))
-  }, [content])
+  const [id] = hash.split('/')
+  const section = content && (content.sections.find((s) => s.id === id) ?? content.sections[0])
+  const bg = COLORS[section?.bg ?? GATE_BG]
 
-  // Hash <-> section sync: back-button works, refresh stays on the section.
+  // Replacing the meta element (not just its value) forces Safari to repaint the top bar.
   useEffect(() => {
-    const onHash = () => setCurrent(indexFromHash(sectionsRef.current))
-    addEventListener('hashchange', onHash)
-    return () => removeEventListener('hashchange', onHash)
-  }, [])
-
-  const bg = BG[current % BG.length]
-
-  // Bottom toolbar follows the body color (it's a live blur). The top status bar only
-  // samples body once at page load, so on an SPA it freezes — theme-color drives it live
-  // instead. Replacing the meta element forces Safari to repaint the top bar on each change.
-  useEffect(() => {
+    if (checking) return
     document.documentElement.style.background = bg
     document.body.style.background = bg
     document.querySelector('meta[name=theme-color]')?.remove()
@@ -54,14 +36,11 @@ export default function App() {
     m.name = 'theme-color'
     m.content = bg
     document.head.appendChild(m)
-  }, [bg])
+  }, [bg, checking])
 
-  function go(i) {
-    const n = Math.max(0, Math.min(sections.length - 1, i))
-    location.hash = sections[n].id
-    setCurrent(n)
-    scrollTo({ top: 0 })
-  }
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
 
   function setLang(l) {
     setLangState(l)
@@ -69,24 +48,36 @@ export default function App() {
   }
 
   const ui = UI[lang]
-  if (!content) return <Gate ui={ui} onUnlock={setContent} />
-
-  const section = sections[current] ?? sections[0]
+  const home = section === content?.sections[0]
+  if (checking) return null
+  if (!content) return <Gate ui={ui} lang={lang} setLang={setLang} onUnlock={setContent} />
 
   return (
-    <div className="min-h-dvh flex flex-col text-neutral-100 transition-colors duration-500" style={{ background: bg }}>
-      <MenuBar sections={sections} lang={lang} current={current} onGo={go} open={menuOpen} setOpen={setMenuOpen} bg={bg} />
-
-      {/* max-w caps the layout; mx-auto centers it on massive desktops (the "third breakpoint") */}
-      <main key={section.id} className="flex-1 w-full max-w-2xl mx-auto px-6 py-10 animate-fade">
-        <h1 className="text-fluid-xl font-light tracking-wide mb-6">{section.title[lang]}</h1>
-        <p className="text-fluid-base leading-relaxed whitespace-pre-line text-neutral-100/90">{section.body[lang]}</p>
+    <div className="relative flex min-h-dvh flex-col">
+      <Nav sections={content.sections} section={section} step={step} ui={ui} lang={lang} setLang={setLang} />
+      <main key={step} tabIndex={-1} className="flex flex-1 flex-col overflow-x-clip outline-none">
+        {section.form ? (
+          <ReplyForm section={section} step={step} ui={ui} lang={lang} content={content} />
+        ) : (
+          <>
+            <Hero section={section} lang={lang} content={content} />
+            {section.blocks.map((block, i) => (
+              <Block key={i} block={block} joined={section.blocks[i - 1]?.bg === block.bg} page={section.id} hash={hash} step={step} lang={lang} content={content} />
+            ))}
+          </>
+        )}
       </main>
-
-      <Pagination ui={ui} current={current} count={sections.length} onGo={go} bg={bg} />
-      <footer style={{ background: bg }}>
-        <LanguageToggle lang={lang} setLang={setLang} />
-      </footer>
+      {/* No color of its own: it sits on the last block, which leaves room for it (see Band and Drawing).
+          Signature and language on the home page only: elsewhere the language is in the menu. */}
+      {!section.blocks.at(-1)?.art?.whole && (
+        <footer className="absolute inset-x-0 bottom-0">
+          <div className="mx-auto grid h-bar max-w-2xl grid-cols-[1fr_auto_1fr] items-center px-md">
+            {home && <p className="flex items-center gap-xs font-bold">{ui.footer} <span className="sr-only">love</span><Heart /></p>}
+            <ToTop label={ui.top} />
+            {home && <div className="col-start-3 justify-self-end"><LanguageToggle lang={lang} setLang={setLang} /></div>}
+          </div>
+        </footer>
+      )}
     </div>
   )
 }

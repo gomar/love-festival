@@ -1,7 +1,7 @@
 // GitHub Pages is static — no server/edge, so no geo detection.
 // navigator.language is the native client-side equivalent; footer toggle overrides; localStorage persists.
 const KEY = 'lf-lang'
-export const LANGS = ['en', 'fr']
+export const LANGS = ['fr', 'en']
 
 export function initialLang() {
   const saved = localStorage.getItem(KEY)
@@ -14,8 +14,42 @@ export function saveLang(lang) {
   localStorage.setItem(KEY, lang)
 }
 
-// UI chrome strings — plaintext, leak nothing.
+// UI chrome strings: public, they ship in the open bundle. Everything else lives in the encrypted content.
 export const UI = {
-  en: { enter: 'Enter', passphrase: 'Passphrase', wrong: "That passphrase didn't work — try again.", prev: 'Previous', next: 'Next' },
-  fr: { enter: 'Entrer', passphrase: 'Mot de passe', wrong: "Ce mot de passe n'a pas fonctionné — réessayez.", prev: 'Précédent', next: 'Suivant' },
+  en: {
+    hello: 'Hey there!',
+    help: 'The password is in our message. Lost it? Just ask us.',
+    passphrase: 'Password',
+    enter: 'Enter',
+    wrong: 'Oh no, that’s not the right password. Check our message or just ask us.',
+    menu: 'Menu',
+    back: 'Back',
+    close: 'Close',
+    photos: 'Photos of the place',
+    photo: 'Photo',
+    pause: 'Pause',
+    play: 'Play',
+    less: 'One less',
+    more: 'One more',
+    footer: 'Made with',
+    top: 'Back to top',
+  },
+  fr: {
+    hello: 'Coucou !',
+    help: 'Le mot de passe est dans notre message. Perdu ? Demandez-le-nous.',
+    passphrase: 'Mot de passe',
+    enter: 'Entrer',
+    wrong: 'Oh non, c’est pas le bon mot de passe. Vérifie notre message ou demande-le-nous.',
+    menu: 'Menu',
+    back: 'Retour',
+    close: 'Fermer',
+    photos: 'Photos du lieu',
+    photo: 'Photo',
+    pause: 'Mettre en pause',
+    play: 'Reprendre',
+    less: 'Un de moins',
+    more: 'Un de plus',
+    footer: 'Fait avec',
+    top: 'Retour en haut',
+  },
 }
