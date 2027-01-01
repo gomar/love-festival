@@ -20,13 +20,13 @@ export function Hero({ section, lang, content, children }) {
     )
   }
   return (
-    <Band as="header" bg={bg} pad={`pt-[calc(theme(spacing.bar)+theme(spacing.md))] ${blocks[0]?.bg === bg ? 'pb-0' : 'pb-xl'}`}>
+    <Band as="header" bg={bg} pad={`pt-[calc(theme(spacing.bar)+theme(spacing.md))] ${blocks[0]?.bg === bg ? 'pb-0' : 'pb-xl'}`} gap="gap-lg">
       {art && <Art art={art} dark={bg === 'nuit'} height={section.artTall ? '28rem' : undefined} />}
       <h1 className={`font-extrabold ${section.longTitle ? 'text-giant-long' : 'text-giant'}`}>{section.title[lang]}</h1>
       {section.intro && <p className="whitespace-pre-line text-title font-extrabold">{section.intro[lang]}</p>}
       {section.badgeOnPage && <p><Badge bg={bg === 'creme' ? 'nuit' : 'creme'}>{section.badge[lang]}</Badge></p>}
       {section.actions?.map((action, i) => <Action key={i} action={action} lang={lang} content={content} />)}
-      {children}
+      {children && <div className="pt-lg">{children}</div>}
     </Band>
   )
 }

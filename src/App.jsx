@@ -15,7 +15,7 @@ export default function App() {
   const [content, setContent] = useState(null) // decrypted { event, sections: [...] }
   const [checking, setChecking] = useState(hasCachedKey) // return visit: don't flash the gate
   const [lang, setLangState] = useState(initialLang)
-  const { hash, step } = useRoute(!!content)
+  const { hash } = useRoute(content?.sections[0].id)
 
   useEffect(() => {
     unlockFromCache().then(setContent).finally(() => setChecking(false))
@@ -52,7 +52,7 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-dvh flex-col">
-      <Nav sections={content.sections} section={section} step={step} ui={ui} lang={lang} setLang={setLang} />
+      <Nav sections={content.sections} section={section} ui={ui} lang={lang} setLang={setLang} />
       <main key={section.id} tabIndex={-1} className="flex flex-1 flex-col outline-none">
         {section.form ? (
           <ReplyForm section={section} ui={ui} lang={lang} content={content} />

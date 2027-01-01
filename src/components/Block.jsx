@@ -41,8 +41,9 @@ export function Block({ block, joined, page, hash, lang, content }) {
 
       {hasEntry && <Entry item={block} as="h2" big={block.big} {...act} />}
 
+      {/* No line under photos: their edge already separates. */}
       {block.items?.map((item, i) => (
-        <Entry key={i} item={item} as={block.title ? 'h3' : 'h2'} className={block.ruled && (i || hasEntry) ? 'border-t border-current pt-lg' : ''} {...act} />
+        <Entry key={i} item={item} as={block.title ? 'h3' : 'h2'} className={block.ruled && (i || hasEntry) ? `pt-lg ${block.items[i - 1]?.photos ? '' : 'border-t border-current'}` : ''} {...act} />
       ))}
 
       {block.faq && <Faq key={hash} items={block.faq} page={page} hash={hash} {...act} />}

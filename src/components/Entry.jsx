@@ -14,10 +14,10 @@ export function Entry({ item, as: Title = 'h3', big, stretch, lang, content, cla
       )}
       {item.text && <p className={stretch ? 'text-balance' : ''}>{item.text[lang]}</p>}
       {item.note && <p className="font-bold">{item.note[lang]}</p>}
-      {item.photos && <Photos photos={item.photos} lang={lang} />}
       {item.actions?.map((action, i) => (
         <Action key={i} action={action} big={big} stretch={stretch} lang={lang} content={content} />
       ))}
+      {item.photos && <Photos photos={item.photos} lang={lang} />}
     </div>
   )
 }

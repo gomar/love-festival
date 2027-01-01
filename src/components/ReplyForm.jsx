@@ -45,6 +45,8 @@ function Counter({ name, label, min, start, ui }) {
   )
 }
 
+// Spacing, same in the header and below: 48 between questions, 16 from a question to its answer,
+// 8 between answers.
 // The whole reply page: the question in the header, then the details in the block below.
 // Only a "yes" gets the detailed questions.
 export function ReplyForm({ section, ui, lang, content }) {
@@ -89,7 +91,7 @@ export function ReplyForm({ section, ui, lang, content }) {
 
           {coming === 'yes' && (
             <>
-              <fieldset className="flex flex-col gap-md">
+              <fieldset className="flex flex-col gap-sm">
                 <legend className="mb-md text-label font-extrabold">{f.count.label[lang]}</legend>
                 <Counter name="adults" label={f.count.adults[lang]} min={1} start={2} ui={ui} />
                 <Counter name="kids" label={f.count.kids[lang]} min={0} start={0} ui={ui} />

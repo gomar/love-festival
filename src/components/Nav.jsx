@@ -1,38 +1,55 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LanguageToggle } from '@/components/LanguageToggle'
-import { Back, Burger, Cross } from '@/components/icons'
+import { Burger, Cross } from '@/components/icons'
 import { Badge, Tape } from '@/components/Tape'
+import { surface } from '@/theme'
 
-// Floats over every color, so it brings its own light background.
-const FLOAT = 'rounded-full bg-creme/70 text-nuit backdrop-blur pointer-events-auto'
-
-function IconButton({ label, onClick, className = '', children }) {
+function IconButton({ as: Tag = 'button', label, className = '', children, ...props }) {
   return (
-    <button aria-label={label} onClick={onClick} className={`grid h-tap w-tap place-items-center ${className}`}>
+    <Tag aria-label={label} className={`grid h-tap w-tap place-items-center ${className}`} {...props}>
       {children}
-    </button>
+    </Tag>
   )
 }
 
-const BAR = 'mx-auto flex h-bar max-w-2xl items-center justify-between px-md'
+// 8 of margin + the empty edge of a 44 button: the icons line up with the text below.
+const BAR = 'mx-auto flex h-bar max-w-2xl items-center justify-between px-sm'
 
-// Two floating buttons (back, menu) + full-screen menu. Native <dialog>: focus trap, Escape and inert page for free.
-export function Nav({ sections, section, step, ui, lang, setLang }) {
+// Two floating buttons (home, menu) + full-screen menu. Native <dialog>: focus trap, Escape and inert page for free.
+export function Nav({ sections, section, ui, lang, setLang }) {
   const dialog = useRef(null)
   const close = () => dialog.current.close()
   const home = sections[0]
+
+  // At the top, the page's own color does the contrast. Once scrolled, anything can pass below:
+  // the buttons bring their own light background.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(scrollY > 0)
+    onScroll()
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => removeEventListener('scroll', onScroll)
+  }, [])
+  const float = {
+    className: `pointer-events-auto rounded-full transition-colors duration-300 ${scrolled ? 'bg-creme/70 backdrop-blur' : ''}`,
+    style: { color: surface(scrolled ? 'creme' : section.bg).color },
+  }
+
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-20">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-20">
         <div className={BAR}>
           {section !== home && (
-            <IconButton label={ui.back} className={FLOAT} onClick={() => (step > 0 ? history.back() : location.assign(`#${home.id}`))}>
-              <Back />
+            // The giant home lettering, as a logo. Going back is the browser's job.
+            <IconButton as="a" href={`#${home.id}`} label={`Love Festival, ${home.label[lang]}`} {...float}>
+              <span className="text-center text-label font-extrabold !leading-[0.8] !tracking-[-0.06em]">LO<br />VE</span>
             </IconButton>
           )}
-          <IconButton label={ui.menu} className={`ml-auto ${FLOAT}`} onClick={() => dialog.current.showModal()}><Burger size={22} /></IconButton>
+          <span className="ml-auto flex">
+            <IconButton label={ui.menu} onClick={() => dialog.current.showModal()} {...float}><Burger size={22} /></IconButton>
+          </span>
         </div>
-      </div>
+      </header>
 
       <dialog ref={dialog} aria-label={ui.menu} className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-nuit text-creme">
         <div className="flex min-h-full flex-col">
