@@ -35,7 +35,7 @@ export function Gate({ ui, lang, setLang, onUnlock }) {
         <img src={drawing} alt="" width="577" height="1000" className="max-h-[48dvh] min-h-[10rem] w-full flex-1 object-contain" />
         <h1 className="text-giant font-extrabold">{ui.hello}</h1>
         <form onSubmit={submit} className="flex flex-col gap-md">
-          <Field id="passphrase" label={ui.passphrase} error={error && ui.wrong} errorClassName="bg-creme px-sm py-xs">
+          <Field id="passphrase" label={ui.passphrase} error={error && ui.wrong} errorClassName="text-nuit">
             {/* After a miss the text shows, so the typo is easy to spot. */}
             <input
               id="passphrase"

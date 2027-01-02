@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { memory } from '@/lib/memory'
 
 // "#page" or "#page/question". One rule: a link always opens a fresh page, and only going back
-// (our arrow, the browser's, a swipe) finds it as the guest left it. So every step of the visit gets
+// (the browser's arrow, a swipe) finds it as the guest left it. So every step of the visit gets
 // a number in the browser history, and what we remember is filed under that number.
 const read = () => ({ hash: location.hash.slice(1), step: history.state?.step })
 

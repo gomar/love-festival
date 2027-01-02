@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LanguageToggle } from '@/components/LanguageToggle'
-import { Back, Burger, Cross } from '@/components/icons'
-import { Badge, Tape } from '@/components/Tape'
+import { Burger, Cross } from '@/components/icons'
+import { Badge, Logo, Tape } from '@/components/Tape'
 import { surface } from '@/theme'
 
 function IconButton({ label, className = '', children, ...props }) {
@@ -15,8 +15,9 @@ function IconButton({ label, className = '', children, ...props }) {
 // 8 of margin + the empty edge of a 44 button: the icons line up with the text below.
 const BAR = 'mx-auto flex h-bar max-w-2xl items-center justify-between px-sm'
 
-// Floating back arrow, home link and menu button + full-screen menu. Native <dialog>: focus trap, Escape and inert page for free.
-export function Nav({ sections, section, step, ui, lang, setLang }) {
+// Floating logo (the way home) and menu button + full-screen menu. Going back is the browser's job.
+// Native <dialog>: focus trap, Escape and inert page for free.
+export function Nav({ sections, section, ui, lang, setLang }) {
   const dialog = useRef(null)
   const close = () => dialog.current.close()
   const home = sections[0]
@@ -39,15 +40,12 @@ export function Nav({ sections, section, step, ui, lang, setLang }) {
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-20">
         <div className={BAR}>
-          {section !== home && (
-            <>
-              <IconButton label={ui.back} onClick={() => (step > 0 ? history.back() : location.assign(`#${home.id}`))} {...float}><Back /></IconButton>
-              <a href={`#${home.id}`} style={float.style} className={`flex h-tap items-center px-md text-label font-extrabold ${float.className}`}>
-                Love<span className="sr-only">, {home.label[lang]}</span>
-              </a>
-            </>
+          {/* The home page already has it in giant. */}
+          {section === home ? <span /> : (
+            <a href={`#${home.id}`} {...float} className={`flex h-tap items-center px-sm ${float.className}`}>
+              <Logo bg={scrolled ? 'creme' : section.bg} /><span className="sr-only">, {home.label[lang]}</span>
+            </a>
           )}
-          {section === home && <span />}
           <IconButton label={ui.menu} onClick={() => dialog.current.showModal()} {...float}><Burger size={22} /></IconButton>
         </div>
       </header>
