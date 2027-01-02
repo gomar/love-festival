@@ -12,7 +12,7 @@ import { surface } from '@/theme'
 export function Block({ block, joined, above, page, hash, step, lang, content }) {
   const act = { lang, content }
   if (block.map) return <section style={surface(block.bg)}><FranceMap map={block.map} lang={lang} /></section>
-  if (block.art) return <Drawing art={block.art} bg={block.bg} around={above} />
+  if (block.art) return <Drawing art={block.art} bg={block.bg} joined={above === block.bg} />
 
   // The whole numbered block is clickable, not only its link.
   if (block.step) {
