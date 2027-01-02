@@ -32,6 +32,9 @@ export const UI = {
     more: 'One more',
     footer: 'Made with',
     top: 'Back to top',
+    pages: 'Other pages',
+    prev: 'Previous page:',
+    next: 'Next page:',
   },
   fr: {
     hello: 'Coucou !',
@@ -49,5 +52,8 @@ export const UI = {
     more: 'Un de plus',
     footer: 'Fait avec',
     top: 'Retour en haut',
+    pages: 'Autres pages',
+    prev: 'Page précédente :',
+    next: 'Page suivante :',
   },
 }

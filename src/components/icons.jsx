@@ -9,6 +9,7 @@ const icon = (box, strokeWidth, d, cap = 'round') => function Icon({ size = box 
 
 // Moving around the site
 export const Back = icon(22, 3, 'M21 11H3M10.5 3l-8 8 8 8', 'butt')
+export const Next = icon(22, 3, 'M1 11h18M11.5 3l8 8-8 8', 'butt')
 export const Up = icon(22, 3, 'M11 21V3M3 10.5l8-8 8 8', 'butt')
 export const Go = icon(22, 3, 'M5 17L16.5 5.5M16.5 15V5.5H7', 'square')
 export const Burger = icon(28, 3, 'M0 10h28M0 18h28', 'butt')

@@ -10,6 +10,7 @@ import { Hero } from '@/components/Hero'
 import { Block } from '@/components/Block'
 import { ReplyForm } from '@/components/ReplyForm'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { PageLinks } from '@/components/PageLinks'
 import { ToTop } from '@/components/ToTop'
 
 export default function App() {
@@ -68,12 +69,13 @@ export default function App() {
         )}
       </main>
       {/* No color of its own: it sits on the last block, which leaves room for it (see Band and Drawing).
-          Signature and language on the home page only: elsewhere the language is in the menu. */}
+          Signature and language on the home page, which already lists the others. Elsewhere, the pages around. */}
       {!section.blocks.at(-1)?.art?.whole && (
         <footer className="absolute inset-x-0 bottom-0">
           <div className="mx-auto grid h-bar max-w-2xl grid-cols-[1fr_auto_1fr] items-center px-md">
             {home && <p className="flex items-center gap-xs font-bold">{ui.footer} <span className="sr-only">love</span><Heart /></p>}
             <ToTop label={ui.top} />
+            {!home && <PageLinks sections={content.sections} section={section} ui={ui} lang={lang} />}
             {home && <div className="col-start-3 justify-self-end"><LanguageToggle lang={lang} setLang={setLang} /></div>}
           </div>
         </footer>

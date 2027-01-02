@@ -16,5 +16,5 @@ export function ToTop({ label }) {
     scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
     document.querySelector('main').focus({ preventScroll: true }) // keyboards go up too
   }
-  return <button aria-label={label} onClick={up} className="col-start-2 grid h-tap w-tap place-items-center"><Up /></button>
+  return <button aria-label={label} onClick={up} className="col-start-2 row-start-1 grid h-tap w-tap place-items-center"><Up /></button>
 }
