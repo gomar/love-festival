@@ -62,7 +62,7 @@ export default function App() {
           <>
             <Hero section={section} lang={lang} content={content} />
             {section.blocks.map((block, i) => (
-              <Block key={i} block={block} joined={section.blocks[i - 1]?.bg === block.bg} page={section.id} hash={hash} step={step} lang={lang} content={content} />
+              <Block key={i} block={block} joined={section.blocks[i - 1]?.bg === block.bg} above={section.blocks[i - 1]?.bg ?? section.bg} page={section.id} hash={hash} step={step} lang={lang} content={content} />
             ))}
           </>
         )}

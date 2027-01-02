@@ -30,10 +30,10 @@ export function Gate({ ui, lang, setLang, onUnlock }) {
 
   return (
     <main style={surface(GATE_BG)}>
-      <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-md p-md">
-        <img src={drawing} alt="" width="577" height="1000" style={{ height: error ? '34dvh' : '40dvh' }} className="w-full object-contain" />
+      <div className="mx-auto flex h-dvh max-w-2xl flex-col gap-md p-md">
+        {/* Takes the room that is left, so the page never scrolls: it shrinks by itself when the error shows up. */}
+        <img src={drawing} alt="" width="577" height="1000" className="max-h-[48dvh] min-h-[10rem] w-full flex-1 object-contain" />
         <h1 className="text-giant font-extrabold">{ui.hello}</h1>
-        <p id="help">{ui.help}</p>
         <form onSubmit={submit} className="flex flex-col gap-md">
           <Field id="passphrase" label={ui.passphrase} error={error && ui.wrong} errorClassName="bg-creme px-sm py-xs">
             {/* After a miss the text shows, so the typo is easy to spot. */}
@@ -47,7 +47,7 @@ export function Gate({ ui, lang, setLang, onUnlock }) {
               spellCheck={false}
               required
               aria-invalid={error}
-              aria-describedby="help passphrase-error"
+              aria-describedby="passphrase-error"
               className="field border-creme bg-creme"
             />
           </Field>

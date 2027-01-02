@@ -18,7 +18,6 @@ export function saveLang(lang) {
 export const UI = {
   en: {
     hello: 'Hey there!',
-    help: 'The password is in our message. Lost it? Just ask us.',
     passphrase: 'Password',
     enter: 'Enter',
     wrong: 'Oh no, that’s not the right password. Check our message or just ask us.',
@@ -36,10 +35,9 @@ export const UI = {
   },
   fr: {
     hello: 'Coucou !',
-    help: 'Le mot de passe est dans notre message. Perdu ? Demandez-le-nous.',
     passphrase: 'Mot de passe',
     enter: 'Entrer',
-    wrong: 'Oh non, c’est pas le bon mot de passe. Vérifie notre message ou demande-le-nous.',
+    wrong: 'Oh non, c’est pas le bon mot de passe. Vérifie notre message ou demande‑le‑nous.',
     menu: 'Menu',
     back: 'Retour',
     close: 'Fermer',

@@ -8,11 +8,11 @@ import { Badge, Lettering } from '@/components/Tape'
 import { surface } from '@/theme'
 
 // One color block. Every field is optional, the content decides what shows up.
-// `joined`: the block above has the same color, so they read as one.
-export function Block({ block, joined, page, hash, step, lang, content }) {
+// `joined`: the block above has the same color, so they read as one. `above`: the color above, page header included.
+export function Block({ block, joined, above, page, hash, step, lang, content }) {
   const act = { lang, content }
   if (block.map) return <section style={surface(block.bg)}><FranceMap map={block.map} lang={lang} /></section>
-  if (block.art) return <Drawing art={block.art} bg={block.bg} />
+  if (block.art) return <Drawing art={block.art} bg={block.bg} around={above} />
 
   // The whole numbered block is clickable, not only its link.
   if (block.step) {
