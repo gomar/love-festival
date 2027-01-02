@@ -1,14 +1,14 @@
 import { surface } from '@/theme'
 
-// A drawing cut by its frame (shoulders, legs), last on its page.
-// Full width, and on wide screens it keeps the top and loses the bottom.
-// `whole` is for a drawing that only touches the right edge: on wide screens it stays entire, on the right.
-// That one follows a text, so it keeps its distance, and it rests on the bottom of the page (no footer there).
-// The other one fills its color block up to the top, and rests on the footer.
-export function Drawing({ art, bg }) {
+// A drawing cut by its frame (shoulders, legs): full width on a phone, never wider than the text on a computer.
+// It rests on the block below, or on the footer when it is last. `joined`: the color above is the same,
+// so it keeps more distance from the text.
+// `whole` is for a drawing that only touches the right edge: on wide screens it stays entire, on the right,
+// and it rests on the bottom of the page (no footer there).
+export function Drawing({ art, bg, joined }) {
   return (
-    <section style={surface(bg)} className={`flex flex-1 items-end ${art.whole ? 'pt-lg' : 'pt-sm pb-bar'}`}>
-      <img src={art.src} alt="" className={`max-h-[85dvh] w-full ${art.whole ? 'object-contain object-right-bottom' : 'object-cover object-top'}`} />
+    <section style={surface(bg)} className={`flex items-end last:flex-1 ${joined ? 'pt-xl' : 'pt-lg'} ${art.whole ? '' : 'last:pb-bar'}`}>
+      <img src={art.src} alt="" className={`w-full ${art.whole ? 'max-h-[85dvh] object-contain object-right-bottom' : 'mx-auto max-w-2xl'}`} />
     </section>
   )
 }

@@ -5,11 +5,11 @@ import { useRoute } from '@/lib/useRoute'
 import { COLORS } from '@/theme'
 import { Gate, GATE_BG } from '@/components/Gate'
 import { Nav } from '@/components/Nav'
-import { Heart } from '@/components/icons'
 import { Hero } from '@/components/Hero'
 import { Block } from '@/components/Block'
 import { ReplyForm } from '@/components/ReplyForm'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { PageLinks } from '@/components/PageLinks'
 import { ToTop } from '@/components/ToTop'
 
 export default function App() {
@@ -54,7 +54,7 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-dvh flex-col">
-      <Nav sections={content.sections} section={section} step={step} ui={ui} lang={lang} setLang={setLang} />
+      <Nav sections={content.sections} section={section} ui={ui} lang={lang} setLang={setLang} />
       <main key={step} tabIndex={-1} className="flex flex-1 flex-col overflow-x-clip outline-none">
         {section.form ? (
           <ReplyForm section={section} step={step} ui={ui} lang={lang} content={content} />
@@ -62,19 +62,19 @@ export default function App() {
           <>
             <Hero section={section} lang={lang} content={content} />
             {section.blocks.map((block, i) => (
-              <Block key={i} block={block} joined={section.blocks[i - 1]?.bg === block.bg} page={section.id} hash={hash} step={step} lang={lang} content={content} />
+              <Block key={i} block={block} joined={section.blocks[i - 1]?.bg === block.bg} above={section.blocks[i - 1]?.bg ?? section.bg} page={section.id} hash={hash} step={step} lang={lang} content={content} />
             ))}
           </>
         )}
       </main>
       {/* No color of its own: it sits on the last block, which leaves room for it (see Band and Drawing).
-          Signature and language on the home page only: elsewhere the language is in the menu. */}
+          The pages around, and the language on the home page, which has none before it. */}
       {!section.blocks.at(-1)?.art?.whole && (
         <footer className="absolute inset-x-0 bottom-0">
           <div className="mx-auto grid h-bar max-w-2xl grid-cols-[1fr_auto_1fr] items-center px-md">
-            {home && <p className="flex items-center gap-xs font-bold">{ui.footer} <span className="sr-only">love</span><Heart /></p>}
+            {home && <LanguageToggle lang={lang} setLang={setLang} />}
             <ToTop label={ui.top} />
-            {home && <div className="col-start-3 justify-self-end"><LanguageToggle lang={lang} setLang={setLang} /></div>}
+            <PageLinks sections={content.sections} section={section} ui={ui} lang={lang} />
           </div>
         </footer>
       )}

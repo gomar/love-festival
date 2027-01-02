@@ -9,6 +9,7 @@ const icon = (box, strokeWidth, d, cap = 'round') => function Icon({ size = box 
 
 // Moving around the site
 export const Back = icon(22, 3, 'M21 11H3M10.5 3l-8 8 8 8', 'butt')
+export const Next = icon(22, 3, 'M1 11h18M11.5 3l8 8-8 8', 'butt')
 export const Up = icon(22, 3, 'M11 21V3M3 10.5l8-8 8 8', 'butt')
 export const Go = icon(22, 3, 'M5 17L16.5 5.5M16.5 15V5.5H7', 'square')
 export const Burger = icon(28, 3, 'M0 10h28M0 18h28', 'butt')
@@ -21,7 +22,6 @@ export const Calendar = icon(24, 2, 'M4 11h16M8.5 3v3M15.5 3v3M4 6h16v14.5H4V6z'
 export const Minus = icon(16, 2, 'M2 8h12')
 export const Plus = icon(16, 2, 'M2 8h12M8 2v12')
 
-export const Heart = icon(22, 2, 'M11 18.8C5 14.7 2.75 11.5 2.75 8.25A4.4 4.4 0 0 1 11 6.4a4.4 4.4 0 0 1 8.25 1.85c0 3.25-2.25 6.45-8.25 10.55z')
 export const Pause = icon(16, 2, 'M5 3v10M11 3v10')
 export const Play = icon(16, 2, 'M4 3l9 5-9 5z')
 
